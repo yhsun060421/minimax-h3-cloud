@@ -107,3 +107,15 @@ data/film-projects/<project-id>/
   在 `4096x2304` 返回 4K 图片（4096x2304，PNG 约 10MB，约 40 秒/张），且 `/v1/images/edits`
   支持上传人物建模参考图保持身份。模型与尺寸可在 `project.json` 的 `image` 字段调整。
 - `"4K"` 字符串不被上游接受，必须写显式像素尺寸（16:9 用 `4096x2304` 或 `3840x2160`）。
+
+
+## 6. 首个落地项目：《白手套》AI 短剧宣传片（2026-12-17 完成）
+
+- 输入：`恐怖片素材/《白手套》AI短剧宣传片修改版.pdf`（约 2 分 05 秒）+ 两张人物建模图（林默 / 妻子）。
+- Skill 产物：10 段镜头硬切分段（15+13+14+13+8+15+12+13+7+15 = 125 秒），不拆单一镜头；每段含完整三段式 H3 提示词。
+- 关键帧：19 张 GPT-Image-2.6 4K 首尾关键帧（4096×2304）→ `data/film-projects/white-gloves/keyframes/`。
+- 视频：10 段 MiniMax H3 FL2VA 生成（每段含原生 AAC 对白/音景/配乐），云实例生成结束已确认 `stopped`。
+- 母版成片：`outputs/白手套-4K成片.mp4`（3840×2160，24fps，H.264 + AAC，2 分 10 秒含 2 秒片名卡，约 290 MiB）；
+  画布播放版 `data/film-projects/white-gloves/output/white-gloves-4k-canvas.mp4`（189 MiB，< 256 MiB 上传限制）。
+- 画布：`AhlAdVNvICph3SKi5ovyR` 已写入 19 个关键帧节点、10 个分段成片节点、1 个最终 4K 成片节点与 1 个制作说明节点（共 32 节点，画布本地持久化已验证）。
+- 画布入口：`http://100.108.46.6:3000/app/workspace?mode=canvas&project=058ec7ff-61d3-417f-abab-1a808f978c23&scopeId=a86574f2-c829-4a15-8c67-56f5bfd0ec03`。

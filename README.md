@@ -100,7 +100,7 @@ powershell -ExecutionPolicy Bypass -File scripts\stop-dazhi-stack.ps1
 > 后段首帧必须复用前段尾帧的同一张关键帧。每段 H3 原生音频（对白/音景/配乐）必须保留并在成片中校验。
 
 详细架构、命令与安全要求见 `docs/film-production-pipeline.md`；第一个落地项目为
-`data/film-projects/white-gloves/project.json`（《白手套》AI 短剧宣传片）。
+`data/film-projects/white-gloves/project.json`（《白手套》AI 短剧宣传片）；成片见 `outputs/白手套-4K成片.mp4`（3840x2160，2 分 10 秒，含原生语音/音景/配乐与 2 秒片名卡），画布节点已同步 19 张关键帧 + 10 段成片 + 最终成片。
 
 ## 已完成配置
 

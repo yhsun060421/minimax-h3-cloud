@@ -106,6 +106,7 @@ def find_first_mp4(folder):
 
 
 def cmd_videos(args, project_path, project):
+    keep_session = bool(getattr(args, "keep_session", False))
     base = project_path.parent
     pdir = base / "prompts"
     cdir = base / "clips"
@@ -139,6 +140,8 @@ def cmd_videos(args, project_path, project):
             "--output-dir", str(out_dir),
             "--timeout-seconds", "1500", "--poll-seconds", "5",
         ]
+        if keep_session:
+            cmd.append("--keep-running")
         if k_first.exists() and k_first.stat().st_size > 10000:
             cmd += ["--first-frame-image", str(k_first)]
         if k_last.exists() and k_last.stat().st_size > 10000:
@@ -174,8 +177,13 @@ def cmd_videos(args, project_path, project):
         manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         if rc != 0 or not video:
             print(f"[fail] {sid} rc={rc}; see {log_file}", flush=True)
+            if keep_session:
+                subprocess.run([str(ROOT / "vendor/DazhiApp/app/resources/runtime/node.exe"), str(H3_CLOUD), "stop", "--yes", "--config", str(H3_CONFIG)], cwd=str(ROOT), env=h3_env(), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
             return 1
         print(f"[ok] {sid} -> {video} ({round(time.time()-t0,1)}s)", flush=True)
+    if keep_session:
+        print("[session] stopping cloud instance after batch", flush=True)
+        subprocess.run([str(ROOT / "vendor/DazhiApp/app/resources/runtime/node.exe"), str(H3_CLOUD), "stop", "--yes", "--config", str(H3_CONFIG)], cwd=str(ROOT), env=h3_env())
     return 0
 
 
@@ -187,19 +195,19 @@ def run(cmd, **kw):
 def make_title_clip(path, tmp_dir):
     """生成 2 秒黑底白字片名《白手套》."""
     font = None
-    for cand in [r"C:\Windows\Fonts\msyh.ttc", r"C:\Windows\Fonts\msyhbd.ttc", r"C:\Windows\Fonts\simhei.ttf"]:
+    for cand in [r"C:\Windows\Fonts\simhei.ttf", r"C:\Windows\Fonts\msyhbd.ttc", r"C:\Windows\Fonts\msyh.ttc"]:
         if os.path.exists(cand):
             font = cand
             break
     tmp_dir.mkdir(parents=True, exist_ok=True)
     if font:
-        font_esc = font.replace(":", "\\:")
+        font_esc = font.replace("\\", "/").replace(":", "\:")
         vf = f"drawtext=fontfile='{font_esc}':text='白手套':fontcolor=white@0.92:fontsize=220:x=(w-text_w)/2:y=(h-text_h)/2-40:alpha='if(lt(t,0.4),t/0.4,if(lt(t,1.6),1,max(0,(2-t)/0.4)))',drawtext=fontfile='{font_esc}':text='THE WHITE GLOVES':fontcolor=white@0.55:fontsize=58:x=(w-text_w)/2:y=h/2+220"
     else:
         vf = "null"
     run([
         str(FFMPEG), "-y", "-f", "lavfi", "-i", "color=c=black:s=3840x2160:r=24:d=2",
-        "-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo:d=2",
+        "-f", "lavfi", "-i", "anullsrc=r=32000:cl=stereo:d=2",
         "-vf", vf, "-t", "2", "-c:v", "libx264", "-preset", "veryfast", "-crf", "18",
         "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-shortest", str(path),
     ])
@@ -228,7 +236,7 @@ def cmd_assemble(args, project_path, project):
         str(FFMPEG), "-y", "-f", "concat", "-safe", "0", "-i", str(concat_list),
         "-vf", "scale=3840:2160:flags=lanczos,unsharp=5:5:0.35:5:5:0.0,setsar=1",
         "-c:v", "libx264", "-preset", "veryfast", "-crf", "18",
-        "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-ar", "48000",
+        "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-ar", "32000",
         "-movflags", "+faststart", str(out),
     ])
     print("assembled:", out, out.stat().st_size, "bytes", flush=True)
@@ -242,6 +250,7 @@ def main():
     ap.add_argument("--only", default="")
     ap.add_argument("--workers", type=int, default=0)
     ap.add_argument("--resume", action="store_true")
+    ap.add_argument("--keep-session", action="store_true", help="批次内复用同一云实例，批次结束/失败时显式 stop")
     args = ap.parse_args()
     project_path, project = load_project(args.project)
     if args.action == "keyframes":
