@@ -1,0 +1,7 @@
+numpy==2.5.5
+scipy==1.18.1
+Pillow==13.0.0
+soundfile==0.14.0
+librosa==1.0.1
+requests
+pypdf
