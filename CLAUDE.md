@@ -113,4 +113,3 @@ H3 官方结构化提示词（T2VA / I2VA / FL2VA / L2VA 的 `integrated_multimo
   当前工作区也没有 ComfyUI 节点环境；不要在没有确认的情况下安装全量依赖或下载几十 GB 模型。
 - 不得提交 `config/comfyui-user/minimax_h3_rewriter/api_secrets.enc`、SSH 缓存或任何 API Key；`api_profiles.json` 中只保存环境变量名。
 
-> 注：Toonflow 画布部署已于 2026-12-16 按用户要求全部移除；本项目不再包含或使用 Toonflow。
