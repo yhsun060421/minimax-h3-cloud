@@ -55,4 +55,9 @@
 
 1. 用 `scripts/h3.ps1 status`（或 node 直接调用）检查实例状态。
 2. 生成视频：`scripts/h3.ps1 generate --aspect-ratio 16:9 --duration-seconds <2-15> --megapixels <0.2-1.0> --prompt-file tmp/prompt.txt`。
+   - 实例 ID：`cpod-1yygm8s7z9o4`（已关机，保存在 `config/minimax-h3-cloud/config.json`）。
+   - 注意：优云 5090 库存紧张，开机时可能遇到 `RetCode 226604 out of resources`，需要等库存恢复后重试；
+     不要新建替代规格，除非用户明确同意。
+   - 优云镜像已启用 ComfyUI Bearer 鉴权，插件已通过 `provider.getComfyToken()` 自动读取 `JUPYTER_TOKEN`，无需手工干预。
 3. 生成结束检查 `status` 为 `stopped`，用 `ffprobe` 验证输出 MP4，并把成片路径报告给用户。
+4. 对上游插件的本地补丁见 `docs/patches.md`，改动需同步提交到 GitHub 仓库。

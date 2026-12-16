@@ -328,7 +328,7 @@ try {
     ...generationSettings,
     prompt,
     seed,
-    filenamePrefix: `video/Codex_${jobId}`,
+    filenamePrefix: `video/MiniMax-H3_${jobId}`,
     firstFrameImage,
     lastFrameImage,
     referenceImages: referenceImages.length > 0 ? referenceImages : undefined,

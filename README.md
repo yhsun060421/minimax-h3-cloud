@@ -37,8 +37,10 @@ minimax-h3/
 - [x] CompShare CLI 安装于 `.venv`（`compshare.exe` 0.5.11）
 - [x] 优云智算凭证写入 `config/compshare/config.json`（profile：`minimax-h3`）
 - [x] 插件配置写入 `config/minimax-h3-cloud/config.json`（资源：`5090-64gb`）
-- [ ] 5090-64GB 实例创建并完成 MiniMax H3 Runtime 部署验证（进行中）
-- [ ] 实例已关机，按量计费停止；实例 ID 已保存在插件配置中
+- [x] 5090-64GB 实例创建并完成 MiniMax H3 Runtime 部署验证（实例 ID：`cpod-1yygm8s7z9o4`）
+- [x] 端到端跑通：文生视频 · 16:9 · 2 秒 · 0.2MP → 成片已下载（`data/minimax-h3-cloud/outputs/h3-20261216052701-66f4327b/`）
+- [x] 实例已关机，按量计费停止；状态 `stopped`，可随时充值后直接生成
+- [x] 已适配优云 ComfyUI 0.33.0 镜像的 Bearer 鉴权与 Windows 远程命令（见 `docs/patches.md`）
 
 ## 日常使用（充值后直接生成）
 
