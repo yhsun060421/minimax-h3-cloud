@@ -26,7 +26,3 @@ config/comfyui-user/minimax_h3_rewriter/guides/
 config/comfyui-user/minimax_h3_rewriter/api_secrets.enc
 config/comfyui-user/minimax_h3_rewriter/api_secrets.lock
 
-# Toonflow 上游源码与构建产物（本地部署目录，不入库）
-vendor/Toonflow-app/
-# 排查 Docker 时的临时配置
-config/docker/

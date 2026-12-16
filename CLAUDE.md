@@ -27,12 +27,6 @@
 | `data/prompt-rewriter/` | 提示词重写产物（prompt.txt / sections.json / findings.txt / report.json） | 输出 |
 | `state/minimax-h3-cloud/` | 运行时状态 | 状态 |
 | `logs/` | 操作日志 | 日志 |
-| `vendor/Toonflow-app/` | Toonflow AI 短剧画布源码与构建产物（Web + Server，Bun 本地运行，已忽略提交） | 项目文件 |
-| `data/toonflow/` | Toonflow 数据目录（`TOONFLOW_DATA_DIR`）：工作区 `workspaces/`、自定义 Provider `providers/h3yun.ts` | 数据/配置 |
-| `data/h3-bridge/` | 本地 H3 桥接任务目录（prompt、h3-cloud 日志、生成 MP4） | 运行时数据 |
-| `scripts/h3_bridge.mjs` | 本地 H3 桥接服务（127.0.0.1:18900），把 Toonflow 生成请求转给 `h3-cloud.mjs` | 项目文件 |
-| `scripts/start-web-stack.ps1` / `stop-web-stack.ps1` / `status-web-stack.ps1` | 一键启动/停止/检查 Toonflow + h3-bridge | 项目文件 |
-| `docs/队友使用指南-Toonflow画布.md` | 给队友的 Tailscale 安装与画布访问说明 | 文档 |
 | `scripts/` | 本地封装脚本（环境变量重定向、h3 入口、`h3_prompt.py` 提示词重写器 CLI、`h3-prompt.ps1`/`h3-prompt.sh`） | 项目文件 |
 | `scripts/comfy_shim/folder_paths.py` | 无 ComfyUI 环境的路径兼容层，把配置/指南指向本项目 | 项目文件 |
 | `docs/prompt-rewriter.md` | 提示词重写器部署与使用说明 | 文档 |
@@ -119,25 +113,4 @@ H3 官方结构化提示词（T2VA / I2VA / FL2VA / L2VA 的 `integrated_multimo
   当前工作区也没有 ComfyUI 节点环境；不要在没有确认的情况下安装全量依赖或下载几十 GB 模型。
 - 不得提交 `config/comfyui-user/minimax_h3_rewriter/api_secrets.enc`、SSH 缓存或任何 API Key；`api_profiles.json` 中只保存环境变量名。
 
-## 6. Toonflow 局域网/团队画布（总服务器部署）
-
-**角色分工：** 本机（家里的总服务器）只负责 **Toonflow 网站 + h3-bridge 本地桥接**，不在本机跑 MiniMax H3 模型。真正生成视频时，
-由 `scripts/h3_bridge.mjs` 调用现有 `h3-cloud.mjs`，临时启动优云 5090、生成完成后自动关机；云端关机时网站依然可以打开，
-只是点击生成时才会按需启动云端算力。
-
-**路径与入口：**
-- 源码/构建：`vendor/Toonflow-app/`（HBAI-Ltd/Toonflow-app，MIT，commit `4c38a988`，Bun 1.4.2 本地运行，`build/server` + `build/web`）
-- 数据目录：`data/toonflow/`（`TOONFLOW_DATA_DIR`）；团队项目画布保存在 `data/toonflow/workspaces/`
-- 自定义媒体 Provider：`data/toonflow/providers/h3yun.ts`（id `h3yun`，模型 `MiniMax-H3-Turbo`，显示为“MiniMax H3 Turbo（优云 5090）”）
-- 本地桥接服务：`scripts/h3_bridge.mjs`（默认监听 `127.0.0.1:18900`，任务目录 `data/h3-bridge/jobs/`）
-- 启停脚本：`.\scripts\start-web-stack.ps1`、`.\scripts\stop-web-stack.ps1`、`.\scripts\status-web-stack.ps1`
-- 对外地址：`http://100.108.46.6:3000`（Tailscale 节点 `cabbage`，tailnet `taild84d04.ts.net`；备用 `http://cabbage.taild84d04.ts.net:3000`）
-- 队友文档：`docs/队友使用指南-Toonflow画布.md`
-
-**规则：**
-- Toonflow 页面与 API **没有独立登录鉴权**，只能通过 Tailscale 内网访问；禁止把 3000 端口暴露到公网或使用 Funnel；Tailscale ACL/账号即门禁。
-- 任何视频生成必须通过 `h3yun.ts` → `h3_bridge.mjs` → `h3-cloud.mjs`，使用优云 5090-64GB 实例；不得改成本地跑模型或绕过自动关机。
-- 生成任务结束后必须确认 `h3-cloud.mjs status` 为 `stopped`，不要让云端实例空转。
-- `scripts/h3_bridge.mjs` 串行执行云端任务（单 GPU 排队），一次只跑一个 h3-cloud 生成。
-- Toonflow 数据/构建产物很大，`vendor/Toonflow-app/`、`data/`、`logs/`、`state/` 不入库；仓库只保留脚本、配置样例、文档与提示词重写器补丁。
-- 重启总服务器后执行 `.\scripts\start-web-stack.ps1` 即可恢复网站与桥接服务。
+> 注：Toonflow 画布部署已于 2026-12-16 按用户要求全部移除；本项目不再包含或使用 Toonflow。
