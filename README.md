@@ -1,0 +1,73 @@
+# MiniMax H3 云端视频生成 · 项目说明
+
+本地用 **orca 多 Agent 架构 + deepseekv4.1Flash1214** 调度 **优云智算** 的云端 GPU（RTX 5090 · 96GB），
+使用官方 `ComfyUI基础镜像纯净版0.33.0_5090` 与 MiniMax H3 Turbo 8-step 工作流生成高清视频。
+不依赖 Codex。
+
+## 目录结构
+
+```
+minimax-h3/
+├── MiniMax-H3-本地多Agent视频生成方案.pdf   # 方案文档（交付物）
+├── README.md                    # 本说明
+├── CLAUDE.md                    # 每一步必须遵循的目录/费用/操作规则
+├── .venv/                       # 项目内 Python 环境（CompShare CLI）
+├── config/
+│   ├── compshare/config.json    # 优云智算凭证（含密钥，勿外传）
+│   └── minimax-h3-cloud/config.json  # 插件配置（5090-96GB + 实例 ID）
+├── data/
+│   └── minimax-h3-cloud/outputs/     # 生成的视频与任务 manifest
+├── state/minimax-h3-cloud/      # 运行状态
+├── logs/                        # 操作日志
+├── outputs/                     # 成片归档（可选）
+├── scripts/
+│   ├── env.ps1 / env.sh         # 把全部配置重定向到本项目目录
+│   ├── h3.ps1 / h3.sh           # 插件入口封装（onboard / provision / cloud）
+│   └── ...
+├── tmp/                         # 临时文件（可随时清空）
+└── vendor/MiniMax-H3-Cloud/     # 上游插件源码
+```
+
+## 已完成配置
+
+- [x] CompShare CLI 安装于 `.venv`（`compshare.exe` 0.5.11）
+- [x] 优云智算凭证写入 `config/compshare/config.json`（profile：`minimax-h3`）
+- [x] 插件配置写入 `config/minimax-h3-cloud/config.json`（资源：`5090-96gb`）
+- [x] 5090-96GB 实例创建并完成 MiniMax H3 Runtime 部署验证
+- [x] 实例已关机，按量计费停止；实例 ID 已保存在插件配置中
+
+## 日常使用（充值后直接生成）
+
+> 优云智算余额不足时，先在 https://console.compshare.cn/ 充值。
+> 只要账户有余额，执行下面任一命令即可：脚本会自动开机、准备 Runtime、生成、下载并关机。
+
+```powershell
+# 1. 写提示词到 tmp/prompt.txt（UTF-8）
+#    建议写明：画面内容与运动、画幅、时长、清晰度
+
+# 2. 生成（示例：16:9 / 10 秒 / 0.98MP）
+.\scripts\h3.ps1 generate --aspect-ratio 16:9 --duration-seconds 10 --megapixels 0.98 --prompt-file tmp\prompt.txt
+
+# 3. 查看状态（应为 stopped）
+.\scripts\h3.ps1 status
+```
+
+其他常用命令：
+
+```powershell
+.\scripts\h3.ps1 status                         # 查看实例状态
+.\scripts\h3.ps1 start                          # 仅开机
+.\scripts\h3.ps1 stop --yes                     # 关机
+.\scripts\h3.ps1 provision plan                 # 只读查看库存与实时价格
+.\scripts\h3.ps1 generate --help                # 全部生成参数（首帧/尾帧/参考图）
+```
+
+支持模式：文生视频、首帧生视频、尾帧生视频、首尾帧生视频、参考图生视频（1–9 张）。
+输出位置：`data/minimax-h3-cloud/outputs/<任务ID>/`。
+
+## 注意事项
+
+- 实例按量计费约 ¥3.15–3.37/小时；`generate` 默认任务结束立即关机，并设置 30 分钟兜底关机。
+- 不要使用 `--keep-running`，除非确实需要保持实例运行。
+- `config/` 下含密钥文件，请勿上传、提交或发送给他人。
+- 项目内所有命令通过 `scripts/env.ps1`（或 `scripts/env.sh`）设置环境变量，把配置/数据/状态重定向到本项目。

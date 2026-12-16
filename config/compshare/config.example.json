@@ -1,0 +1,9 @@
+{
+  "current_profile": "minimax-h3",
+  "profiles": {
+    "minimax-h3": {
+      "public_key": "你的优云智算 AccessKey ID",
+      "private_key": "你的优云智算 AccessKey Secret"
+    }
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "provider": {
+    "type": "compshare",
+    "credentialProfile": "minimax-h3",
+    "resourceId": ""
+  },
+  "resourceSelection": {
+    "id": "5090-96gb",
+    "title": "RTX 5090 · 96GB 系统内存",
+    "evidenceStatus": "certified"
+  },
+  "deploymentBinding": "deployments/compshare/official-comfyui-033-5090-turbo.json",
+  "runtimeProfile": "profiles/compshare-official-h3-turbo-8step-033-v1.json",
+  "safety": {
+    "scheduleStopAfter": "30m",
+    "stopAfterJob": true
+  }
+}
