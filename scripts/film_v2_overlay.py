@@ -90,8 +90,9 @@ def droplets(canvas,xy,m,rng,progress=1.0):
         x=int(xy[0]+rng.normal(0,max(2,m.width*.38)));y=int(xy[1]+rng.normal(0,max(2,m.height*.30))+progress*m.height*.24);r=max(1,int(rng.uniform(1,4)));d.ellipse((x-r,y-r,x+r,y+r*2),fill=(123,0,21,int(rng.uniform(45,135))))
     return Image.alpha_composite(canvas,l)
 def render_frame(cues,frame,width,height,seed=DEFAULT_SEED):
-    canvas=Image.new("RGBA",(width,height)); rng=np.random.default_rng((int(seed)*1000003+frame*97409)&0xffffffff)
-    for cue in cues:
+    canvas=Image.new("RGBA",(width,height))
+    for cue_idx,cue in enumerate(cues):
+        rng=np.random.default_rng((int(seed)+cue_idx*10007+int(cue.get("seed",0)))&0xffffffff)
         sf,ef=cue_frames(cue)
         if not sf<=frame<ef:continue
         p=(frame-sf)/max(1,ef-sf-1); total=max(1,ef-sf); fade=min(1,(frame-sf)/max(1,min(8,total//5)))*min(1,(ef-frame)/max(1,min(8,total//5)))
@@ -108,7 +109,7 @@ def render_frame(cues,frame,width,height,seed=DEFAULT_SEED):
         if effect=="blood_smoke":
             fog=Image.new("RGBA",canvas.size);fd=ImageDraw.Draw(fog,"RGBA")
             for _ in range(9):
-                sx=int(rng.choice([rng.uniform(0,width*.18),rng.uniform(width*.82,width)]));sy=int(rng.uniform(0,height));rr=int(rng.uniform(.03,.13)*min(width,height));fd.ellipse((sx-rr,sy-rr,sx+rr,sy+rr),fill=(45,0,8,int(rng.uniform(8,23))))
+                sx=int(rng.choice([rng.uniform(0,width*.18),rng.uniform(width*.82,width)]));sy=int(rng.uniform(0,height));rr=int(rng.uniform(.03,.13)*min(width,height)*(.30+.70*ease(p)));fd.ellipse((sx-rr,sy-rr,sx+rr,sy+rr),fill=(45,0,8,int(rng.uniform(8,23))))
             canvas=Image.alpha_composite(canvas,fog.filter(ImageFilter.GaussianBlur(max(4,width//240))))
         if effect=="ink_bloom":canvas=paste(canvas,colored(m.filter(ImageFilter.GaussianBlur(max(1,int(min(width,height)*.02))),),rgba("#a3001b",100)),xy)
         canvas=paste(canvas,colored(m,col),xy)
@@ -133,7 +134,7 @@ def render(args):
     project,pf=load_project(args.project);cues=load_cues(project,pf);pw,ph,pfps,dur,seed=settings(project);w=int(args.width or pw);h=int(args.height or ph);fps=int(args.fps or pfps or FPS)
     start=max(0,int(round(num(args.start)*fps)));start=int(args.start_frame) if args.start_frame is not None else start;count=int(round(num(args.duration,dur-start/fps)*fps)) if args.duration is not None else int(round(dur*fps))-start;count=int(args.frames or count);count=max(1,count)
     default_movie,proof,manifest=paths(pf);partial=start!=0 or count!=int(round(dur*fps));movie=Path(args.output) if args.output else (default_movie if not partial else default_movie.with_name(f"overlay_alpha_f{start:06d}_{count:06d}.mov"));mp=movie.with_suffix(movie.suffix+".manifest.json") if partial else manifest
-    payload={"schema":"white-gloves-overlay-v2","project":str(pf),"project_sha256":sha256_file(pf),"cues_sha256":sha256_bytes(json.dumps(cues,ensure_ascii=False,sort_keys=True).encode()),"width":w,"height":h,"fps":fps,"duration":dur,"seed":seed,"start_frame":start,"frame_count":count,"encoding":{"codec":"prores_ks","profile":"4444","pix_fmt":"yuva444p10le","threads":int(args.threads or 4)}}
+    payload={"schema":"white-gloves-overlay-v2","project":str(pf),"project_sha256":sha256_file(pf),"renderer_sha256":sha256_file(Path(__file__).resolve()),"cues_sha256":sha256_bytes(json.dumps(cues,ensure_ascii=False,sort_keys=True).encode()),"width":w,"height":h,"fps":fps,"duration":dur,"seed":seed,"start_frame":start,"frame_count":count,"encoding":{"codec":"prores_ks","profile":"4444","pix_fmt":"yuva444p10le","threads":int(args.threads or 4)}}
     if args.resume and movie.exists() and mp.exists():
         try:
             old=json.loads(mp.read_text(encoding="utf-8"));
@@ -143,7 +144,7 @@ def render(args):
     try:
         for fn in range(start,start+count):
             im=render_frame(cues,fn,w,h,seed)
-            if proof_img is None and np.asarray(im)[...,3].max()>0:proof_img=im.copy()
+            if proof_img is None and np.asarray(im)[...,3].max()>80:proof_img=im.copy()
             proc.stdin.write(im.tobytes())
         proc.stdin.close();rc=proc.wait()
     except BrokenPipeError: proc.kill();raise RuntimeError("ffmpeg closed overlay pipe")
