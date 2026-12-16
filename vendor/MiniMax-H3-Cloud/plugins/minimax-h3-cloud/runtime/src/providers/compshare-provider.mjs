@@ -439,7 +439,9 @@ export class CompShareProvider {
           String(connectTimeoutSeconds),
           resourceId,
           "--",
-          remoteShellCommand(command),
+          // compshare CLI 会对 -- 之后的参数做 shlex.join，这里直接传原始参数数组，
+          // 避免二次加引号导致远端把 "'printf' 'READY'" 当成一个命令名（Windows 下复现）。
+          ...command,
         );
         result = await this.runner(
           this.args(...sshArgs),
@@ -530,6 +532,21 @@ export class CompShareProvider {
     timeoutError.elapsedMs = this.now() - startedAtMs;
     timeoutError.cause = lastError;
     throw timeoutError;
+  }
+
+  async getComfyToken(resourceId) {
+    // SSH 会话环境里通常没有 JUPYTER_TOKEN，从容器 PID 1 的 environ 兜底读取
+    const script = 'if [ -n "$JUPYTER_TOKEN" ]; then printf %s "$JUPYTER_TOKEN"; else grep -a -o "JUPYTER_TOKEN=[^[:cntrl:]]*" /proc/1/environ | head -n 1 | cut -d= -f2-; fi';
+    const result = await this.runRemoteCommand(
+      resourceId,
+      ["bash", "-c", script],
+      { timeoutMs: 60_000, connectTimeoutSeconds: 30 },
+    );
+    const token = String(result?.stdout ?? "").trim();
+    if (!token) {
+      throw new Error("实例未返回 ComfyUI 鉴权 token（JUPYTER_TOKEN）");
+    }
+    return token;
   }
 
   async prepareRuntime(resourceId, { binding, runtimeSpec }) {

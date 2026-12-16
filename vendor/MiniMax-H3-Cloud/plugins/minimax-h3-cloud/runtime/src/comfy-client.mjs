@@ -11,8 +11,9 @@ export class ComfyHttpError extends Error {
 }
 
 export class ComfyClient {
-  constructor(baseUrl) {
+  constructor(baseUrl, token) {
     this.baseUrl = baseUrl.replace(/\/+$/, "");
+    this.token = typeof token === "string" && token.trim() ? token.trim() : "";
   }
 
   async request(path, { method = "GET", json, body, timeoutMs = 15_000 } = {}) {
@@ -21,6 +22,8 @@ export class ComfyClient {
     }
     const headers = {};
     if (json !== undefined) headers["content-type"] = "application/json";
+    // 优云智算 ComfyUI 基础镜像 0.33.0 启用了实例级 Bearer 鉴权（JUPYTER_TOKEN）
+    if (this.token) headers["Authorization"] = `Bearer ${this.token}`;
 
     const response = await fetch(`${this.baseUrl}${path}`, {
       method,
@@ -114,6 +117,7 @@ export class ComfyClient {
       type: artifact.type,
     });
     const response = await fetch(`${this.baseUrl}/view?${query}`, {
+      headers: this.token ? { Authorization: `Bearer ${this.token}` } : {},
       signal: AbortSignal.timeout(120_000),
     });
 

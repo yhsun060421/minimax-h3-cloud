@@ -1,8 +1,11 @@
 # MiniMax H3 云端视频生成 · 项目说明
 
-本地用 **orca 多 Agent 架构 + deepseekv4.1Flash1214** 调度 **优云智算** 的云端 GPU（RTX 5090 · 96GB），
+本地用 **orca 多 Agent 架构 + deepseekv4.1Flash1214** 调度 **优云智算** 的云端 GPU（RTX 5090 · 64GB 系统内存配置），
 使用官方 `ComfyUI基础镜像纯净版0.33.0_5090` 与 MiniMax H3 Turbo 8-step 工作流生成高清视频。
 不依赖 Codex。
+
+> 说明：原方案推荐的 5090-96GB 在所有可用区当时无库存，经用户确认改用插件自带的 5090-64GB 候选配置
+> （实时约 ¥3.87/小时）；GitHub 仓库：https://github.com/yhsun060421/minimax-h3-cloud
 
 ## 目录结构
 
@@ -18,6 +21,7 @@ minimax-h3/
 ├── data/
 │   └── minimax-h3-cloud/outputs/     # 生成的视频与任务 manifest
 ├── state/minimax-h3-cloud/      # 运行状态
+├── docs/patches.md              # 对上游插件的本地补丁说明（Windows 引号、ComfyUI 鉴权、价格上限）
 ├── logs/                        # 操作日志
 ├── outputs/                     # 成片归档（可选）
 ├── scripts/
@@ -32,9 +36,9 @@ minimax-h3/
 
 - [x] CompShare CLI 安装于 `.venv`（`compshare.exe` 0.5.11）
 - [x] 优云智算凭证写入 `config/compshare/config.json`（profile：`minimax-h3`）
-- [x] 插件配置写入 `config/minimax-h3-cloud/config.json`（资源：`5090-96gb`）
-- [x] 5090-96GB 实例创建并完成 MiniMax H3 Runtime 部署验证
-- [x] 实例已关机，按量计费停止；实例 ID 已保存在插件配置中
+- [x] 插件配置写入 `config/minimax-h3-cloud/config.json`（资源：`5090-64gb`）
+- [ ] 5090-64GB 实例创建并完成 MiniMax H3 Runtime 部署验证（进行中）
+- [ ] 实例已关机，按量计费停止；实例 ID 已保存在插件配置中
 
 ## 日常使用（充值后直接生成）
 

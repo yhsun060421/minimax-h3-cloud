@@ -17,3 +17,6 @@ outputs/
 # Python
 __pycache__/
 *.pyc
+
+# CompShare CLI 本地 SSH 缓存（含实例登录密码，禁止提交）
+config/compshare/ssh-cache.json

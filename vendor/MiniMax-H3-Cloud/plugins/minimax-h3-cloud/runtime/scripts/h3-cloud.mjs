@@ -87,8 +87,8 @@ function parseNumber(value, label) {
   return number;
 }
 
-async function waitForComfy(url, { timeoutMs = 300_000 } = {}) {
-  const client = new ComfyClient(url);
+async function waitForComfy(url, { timeoutMs = 300_000, token } = {}) {
+  const client = new ComfyClient(url, token ?? process.env.H3_COMFY_AUTH_TOKEN);
   const deadline = Date.now() + timeoutMs;
   let lastError;
 
@@ -110,6 +110,7 @@ function runH3Client(args, childRef) {
   return new Promise((resolvePromise, rejectPromise) => {
     const child = spawn(process.execPath, [resolve(scriptsDir, "h3-comfy.mjs"), ...args], {
       stdio: "inherit",
+      env: process.env,
     });
     childRef.current = child;
     child.once("error", rejectPromise);
@@ -270,8 +271,10 @@ if (command === "generate") {
 
     endpoint = await openRuntimeEndpoint({ provider, resourceId, runtime });
     const url = endpoint.url;
+    // 优云 ComfyUI 镜像启用了鉴权，token 来自实例环境变量 JUPYTER_TOKEN
+    process.env.H3_COMFY_AUTH_TOKEN = await provider.getComfyToken(resourceId);
     console.log("正在等待 ComfyUI 就绪……");
-    await waitForComfy(url);
+    await waitForComfy(url, { token: process.env.H3_COMFY_AUTH_TOKEN });
 
     const hourlyPrice = [
       status.billing.instanceHourly,
@@ -355,7 +358,7 @@ if (command === "generate") {
             endpoint = undefined;
           }
           endpoint = await openRuntimeEndpoint({ provider, resourceId, runtime });
-          await waitForComfy(endpoint.url, { timeoutMs: 60_000 });
+          await waitForComfy(endpoint.url, { timeoutMs: 60_000, token: process.env.H3_COMFY_AUTH_TOKEN });
           await runH3Client(
             [
               "recover",

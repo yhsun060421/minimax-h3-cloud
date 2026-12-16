@@ -117,7 +117,7 @@ if (command === "inspect") {
 
 const baseUrl = values.url ?? process.env.H3_COMFY_URL;
 if (!baseUrl) throw new Error("缺少 --url 或 H3_COMFY_URL");
-const client = new ComfyClient(baseUrl);
+const client = new ComfyClient(baseUrl, process.env.H3_COMFY_AUTH_TOKEN);
 
 if (command === "health") {
   const stats = await client.health();

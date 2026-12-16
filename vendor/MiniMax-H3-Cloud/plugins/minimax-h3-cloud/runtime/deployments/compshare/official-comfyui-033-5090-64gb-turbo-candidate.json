@@ -42,7 +42,7 @@
     "copyToSystemDisk": false
   },
   "instanceName": "minimax-h3-official-64gb-turbo-candidate",
-  "maximumHourlyPrice": 2.6,
+  "maximumHourlyPrice": 4.0,
   "softwareName": "ComfyUI",
   "safety": {
     "scheduleStopAfter": "30m"
