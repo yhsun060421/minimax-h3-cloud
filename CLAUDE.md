@@ -153,3 +153,32 @@ powershell -ExecutionPolicy Bypass -File scripts\stop-dazhi-stack.ps1     # 停�
 - 画布节点保存在浏览器本地 IndexedDB；服务端保存项目绑定、画布媒体与任务记录。
 - 代理绕过必须包含 `100.*;*.ts.net;cabbage`，否则浏览器访问 Tailscale 地址会 502。
 
+## 7. Skill 驱动影视长视频流水线（剧本 + 人物建模图 → 4K 关键帧 → H3 多段 → 画布）
+
+**何时使用：** 用户提供剧本文件 + 人物建模图片，需要先做剧本/镜头分析、生成首尾关键帧、
+构建 MiniMax H3 提示词、生成超过 15 秒的长视频并放回画布时。
+
+**顺序（必须按此顺序，不得跳过 skill）：**
+1. **先走 skill**：`vendor/AI-Film-Skills/文娱岛_AI影视Skills_学生分享包_20261209/skills/`
+   - `ai-film-router` 入口与阶段路由；
+   - `h3-script-video-prompter` 剧本 → 5–15 秒独立分段、气闸缓冲、双视角审核；
+   - `h3-prompt-writing` 官方三段式/六段式规范；
+   - `deepwhite-director-shooting-v3-7` / `director-laozhi` 景别、轴线、镜头与表演；
+   - `neoimage-prompt-engine` 参考图分工与建图提示词。
+2. **4K 首尾关键帧**：`scripts/hualong_image.py` / `film_pipeline.py keyframes`，火龙
+   `https://api.hualong-ai.com` 的 GPT-Image-2.6，显式 `4096x2304`（16:9 4K），人物建模图作为
+   `/v1/images/edits` 参考图保持身份；每段生成 `first`/`last` 两张用于衔接与 FL2VA。
+3. **H3 提示词构建**：用 `h3-script-video-prompter`/`h3-prompt-writing` 规则或 `scripts/h3_prompt.py`，
+   输出三段式字段（integrated_multimodal_description / overall_soundscape / non_diegetic_music），
+   Speaker ID 全片固定，中文台词放 `<d>[Chinese] ...</d>`。
+4. **云端生成**：`scripts/film_pipeline.py videos` 逐段调用 `h3-cloud.mjs generate
+   --first-frame-image --last-frame-image`，每段 2–15 秒，自动开机/下载/关机；结束后必须确认实例 `stopped`。
+5. **拼接与画布**：`scripts/film_pipeline.py assemble` 用 ffmpeg 拼接并输出 4K 成片；
+   关键帧、分段视频、最终成片上传画布媒体并在画布新增节点。
+
+**安全规则：**
+- GitHub 仓库必须保持 **Private**；火龙 API 凭证只存 `config/hualong/config.json`，该目录已 gitignore，
+  不得打印、回显、提交或写入日志/文档。
+- 技能包 `vendor/AI-Film-Skills/`、原始素材 `恐怖片素材/`、压缩包与 `data/` 均不提交 GitHub。
+- 完整说明：`docs/film-production-pipeline.md`；当前项目：`data/film-projects/white-gloves/project.json`。
+

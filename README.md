@@ -80,6 +80,25 @@ powershell -ExecutionPolicy Bypass -File scripts\status-dazhi-stack.ps1
 powershell -ExecutionPolicy Bypass -File scripts\stop-dazhi-stack.ps1
 ```
 
+## Skill 驱动影视长视频流水线（剧本 + 人物建模图 → 4K 关键帧 → H3 多段 → 画布）
+
+用于制作超过 MiniMax H3 单次 15 秒上限的长片（如 2 分钟宣传片），并保证跨段衔接：
+
+1. **先走 Skill**：`vendor/AI-Film-Skills/` 中的 `ai-film-router`、`h3-script-video-prompter`、
+   `h3-prompt-writing`、`deepwhite-director-shooting-v3-7`、`director-laozhi`、`neoimage-prompt-engine`
+   ——完成剧本拆解、5–15 秒分段、远/中/近景镜头表、气闸缓冲、Speaker ID 与一致性规则。
+2. **GPT-Image-2.6 4K 首尾关键帧**：`scripts/hualong_image.py` / `scripts/film_pipeline.py keyframes`
+   调用火龙 API（`config/hualong/config.json`，已 gitignore，含密钥禁止提交/打印），显式 `4096x2304`、
+   用人物建模图片作为 `/v1/images/edits` 参考图；每段生成 first/last 两张用于衔接。
+3. **H3 提示词构建**：按 skill 规范生成三段式提示词（画面/音景/配乐），中文台词保留 `<d>`。
+4. **云端多段生成**：`scripts/film_pipeline.py videos` 逐段调用 `h3-cloud.mjs generate --first-frame-image
+   --last-frame-image`，自动开关机；结束确认云实例 `stopped`。
+5. **ffmpeg 拼接**：`scripts/film_pipeline.py assemble` 输出 4K 成片（含 2 秒片名卡）。
+6. **更新画布**：关键帧、分段视频与最终成片上传画布媒体并落到画布节点。
+
+详细架构、命令与安全要求见 `docs/film-production-pipeline.md`；第一个落地项目为
+`data/film-projects/white-gloves/project.json`（《白手套》AI 短剧宣传片）。
+
 ## 已完成配置
 
 - [x] CompShare CLI 安装于 `.venv`（`compshare.exe` 0.5.11）

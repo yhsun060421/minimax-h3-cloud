@@ -32,3 +32,11 @@ vendor/DazhiApp/
 # 著作权授权书原件（含个人签章，禁止提交/外传）
 大智创作平台-著作权授权书_*.pdf
 
+
+# 火龙生图 API 凭证（含密钥，禁止提交）
+config/hualong/
+
+# 技能包、原始素材与压缩包（本地使用，不提交 GitHub）
+vendor/AI-Film-Skills/
+恐怖片素材/
+*.zip
