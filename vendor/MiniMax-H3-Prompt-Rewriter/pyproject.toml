@@ -1,0 +1,26 @@
+[project]
+name = "minimax-h3-prompt-rewriter"
+version = "0.38.0"
+description = "ComfyUI prompt writers and rewriters for MiniMax-H3, MiniMax-H3-Image and P-H3. Supports local Qwen SFT/GGUF, LoRAs, API providers, ordered references, RefMods and reusable system prompts."
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.10"
+dependencies = [
+    "requests>=2.32.5",
+    "aiohttp>=3.13.5",
+    "av>=14.0",
+    "cryptography>=50.0.2",
+    "transformers>=4.57.1",
+    "peft>=0.17",
+    "accelerate>=1.10",
+    "safetensors>=0.5",
+    "bitsandbytes>=0.43; platform_system != 'Darwin'",
+]
+
+[project.urls]
+Repository = "https://github.com/pytraveler/MiniMax-H3-Prompt-Rewriter-ComfyUI"
+
+[tool.comfy]
+PublisherId = "darkil"
+DisplayName = "MiniMax-H3 Prompt Rewriter"
+Icon = "https://avatars.githubusercontent.com/u/72470814"

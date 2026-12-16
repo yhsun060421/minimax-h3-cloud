@@ -21,16 +21,40 @@ minimax-h3/
 ├── data/
 │   └── minimax-h3-cloud/outputs/     # 生成的视频与任务 manifest
 ├── state/minimax-h3-cloud/      # 运行状态
-├── docs/patches.md              # 对上游插件的本地补丁说明（Windows 引号、ComfyUI 鉴权、价格上限）
+├── docs/
+│   ├── patches.md               # 对上游插件的本地补丁说明（Windows 引号、ComfyUI 鉴权、价格上限）
+│   └── prompt-rewriter.md       # 提示词重写器（普通提示词 → H3 官方格式）部署与使用说明
+├── config/comfyui-user/minimax_h3_rewriter/  # 提示词重写器 provider 配置与官方写作指南
 ├── logs/                        # 操作日志
 ├── outputs/                     # 成片归档（可选）
 ├── scripts/
 │   ├── env.ps1 / env.sh         # 把全部配置重定向到本项目目录
 │   ├── h3.ps1 / h3.sh           # 插件入口封装（onboard / provision / cloud）
-│   └── ...
+│   ├── h3_prompt.py             # 提示词重写器本地 CLI（profiles / guides / build / rewrite / check）
+│   ├── h3-prompt.ps1 / .sh      # 提示词重写器封装入口
+│   └── comfy_shim/folder_paths.py  # 无 ComfyUI 的路径兼容层
 ├── tmp/                         # 临时文件（可随时清空）
-└── vendor/MiniMax-H3-Cloud/     # 上游插件源码
+└── vendor/
+    ├── MiniMax-H3-Cloud/        # 上游云端生成插件源码
+    └── MiniMax-H3-Prompt-Rewriter/  # 提示词重写器源码（MIT，v0.38.0）
 ```
+
+## 提示词重写（普通提示词/剧本 → H3 官方格式）
+
+队友给来的剧本/分镜/普通提示词，提交云端生成前先用提示词重写器转换并校验：
+
+```powershell
+# 方式一：交给本地 deepseekv4.1Flash1214（build 生成 system/user prompt）
+.\scripts\h3-prompt.ps1 build --prompt-file tmp\draft.txt --task T2VA --duration 10 --aspect-ratio 16:9
+
+# 方式二：调用 DeepSeek API（需设置 $env:DEEPSEEK_API_KEY）
+.\scripts\h3-prompt.ps1 rewrite --prompt-file tmp\draft.txt --task T2VA --duration 10 --aspect-ratio 16:9 --profile deepseek
+
+# 校验提示词
+.\scripts\h3-prompt.ps1 check --prompt-file data\prompt-rewriter\xxx\prompt.txt --task T2VA --duration 10
+```
+
+详细说明见 `docs/prompt-rewriter.md`。
 
 ## 已完成配置
 

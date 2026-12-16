@@ -17,13 +17,19 @@
 |---|---|---|
 | `MiniMax-H3-本地多Agent视频生成方案.pdf` | 交付物：方案 PDF | 项目文件 |
 | `vendor/MiniMax-H3-Cloud/` | 上游插件源码（只读为主，不随意改动） | 项目文件 |
-| `.venv/` | 项目内 Python 虚拟环境（CompShare CLI） | 项目文件 |
+| `vendor/MiniMax-H3-Prompt-Rewriter/` | **提示词重写器源码**（pytraveler/MiniMax-H3-Prompt-Rewriter-ComfyUI，MIT，v0.38.0） | 项目文件 |
+| `.venv/` | 项目内 Python 虚拟环境（CompShare CLI + 提示词重写器 API 依赖） | 项目文件 |
 | `config/compshare/config.json` | 优云智算 API 凭证（**含密钥，禁止打印/外传**） | 配置 |
-| `config/minimax-h3-cloud/config.json` | 插件配置（5090-96GB、实例 ID 等） | 配置 |
+| `config/minimax-h3-cloud/config.json` | 插件配置（5090-64GB、实例 ID 等） | 配置 |
+| `config/comfyui-user/minimax_h3_rewriter/api_profiles.json` | 提示词重写器 API Provider 配置（无明文密钥） | 配置 |
+| `config/comfyui-user/minimax_h3_rewriter/guides/` | 官方 H3 写作指南（base_en / ref_en） | 配置 |
 | `data/minimax-h3-cloud/outputs/` | 生成的视频与任务 manifest | 输出 |
+| `data/prompt-rewriter/` | 提示词重写产物（prompt.txt / sections.json / findings.txt / report.json） | 输出 |
 | `state/minimax-h3-cloud/` | 运行时状态 | 状态 |
 | `logs/` | 操作日志 | 日志 |
-| `scripts/` | 本地封装脚本（环境变量重定向、h3 入口） | 项目文件 |
+| `scripts/` | 本地封装脚本（环境变量重定向、h3 入口、`h3_prompt.py` 提示词重写器 CLI、`h3-prompt.ps1`/`h3-prompt.sh`） | 项目文件 |
+| `scripts/comfy_shim/folder_paths.py` | 无 ComfyUI 环境的路径兼容层，把配置/指南指向本项目 | 项目文件 |
+| `docs/prompt-rewriter.md` | 提示词重写器部署与使用说明 | 文档 |
 | `outputs/` | 最终导出视频（如需统一归档） | 输出 |
 | `tmp/` | 临时文件（可随时清空，不得放配置或交付物） | 临时文件 |
 
@@ -61,3 +67,48 @@
    - 优云镜像已启用 ComfyUI Bearer 鉴权，插件已通过 `provider.getComfyToken()` 自动读取 `JUPYTER_TOKEN`，无需手工干预。
 3. 生成结束检查 `status` 为 `stopped`，用 `ffprobe` 验证输出 MP4，并把成片路径报告给用户。
 4. 对上游插件的本地补丁见 `docs/patches.md`，改动需同步提交到 GitHub 仓库。
+
+## 5. 提示词重写器（普通提示词/剧本 → MiniMax H3 官方格式）
+
+**何时使用：** 队友提供的剧本、分镜或普通提示词在提交云端 MiniMax H3 生成之前，必须先用本项目转换为
+H3 官方结构化提示词（T2VA / I2VA / FL2VA / L2VA 的 `integrated_multimodal_description` 等三字段，
+或 Ref2VA 的六段格式），并用它检查字段、镜头、时长、标签是否合规；也可以用它校验手工写好的提示词。
+不要把未经整理的普通散文直接丢给 H3（极简测试除外）。
+
+**项目路径与版本：**
+- 上游源码：`vendor/MiniMax-H3-Prompt-Rewriter/`（`pytraveler/MiniMax-H3-Prompt-Rewriter-ComfyUI`，MIT，v0.38.0，commit `e7a1a85`）
+- 本地 CLI：`scripts/h3_prompt.py`；封装入口：`scripts/h3-prompt.ps1`（PowerShell）/ `scripts/h3-prompt.sh`（Git Bash）
+- 路径兼容层：`scripts/comfy_shim/folder_paths.py`（无完整 ComfyUI 时把文件引导到本项目内）
+- API Provider 配置：`config/comfyui-user/minimax_h3_rewriter/api_profiles.json`
+  - `deepseek`：`https://api.deepseek.com`，模型 `deepseek-flash`，凭证只从环境变量 `DEEPSEEK_API_KEY` 读取（不要写入文件/日志）。
+  - `llama-server-local`：`http://127.0.0.1:8080/v1`（匿名，本地调试）。
+- 官方写作指南：`config/comfyui-user/minimax_h3_rewriter/guides/VIDEO_PROMPT_WRITING_GUIDE_base_en.md` 与 `..._ref_en.md`
+- 输出目录：`data/prompt-rewriter/<时间>-<task>/`（`prompt.txt`、`sections.json`、`findings.txt`、`report.json`、`request.json`）
+- 详细说明：`docs/prompt-rewriter.md`
+
+**常用命令（在项目根目录，先加载 `scripts/env.ps1` / `env.sh`）：**
+```powershell
+# 不调用 API：生成官方 guide 的 system/user prompt，交给本地 deepseekv4.1Flash1214（orca）去写
+.\scripts\h3-prompt.ps1 build --prompt-file tmp\draft.txt --task T2VA --duration 10 --aspect-ratio 16:9
+
+# 调用 DeepSeek API 自动重写（需先设置 $env:DEEPSEEK_API_KEY）
+.\scripts\h3-prompt.ps1 rewrite --prompt-file tmp\draft.txt --task T2VA --duration 10 --aspect-ratio 16:9 --profile deepseek
+
+# 校验已有提示词
+.\scripts\h3-prompt.ps1 check --prompt-file data\prompt-rewriter\xxx\prompt.txt --task T2VA --duration 10
+
+# 查看 provider / 下载指南
+.\scripts\h3-prompt.ps1 profiles
+.\scripts\h3-prompt.ps1 guides
+```
+
+**规则：**
+- 仍由本地 orca 的 deepseekv4.1Flash1214 作为调度 Agent，不使用 Codex。
+- `--task` 必须与后续云端生成模式一致：T2VA→文生视频；I2VA→`--first-frame-image`；L2VA→`--last-frame-image`；
+  FL2VA→首帧+尾帧；Ref2VA→`--reference-image`（1–9 张）。参考素材元数据用 `--references-json` 提供，
+  每个引用需要 `description`（格式见 `docs/prompt-rewriter.md`）。
+- 重写后的 `prompt.txt` 直接传给 `.\scripts\h3.ps1 cloud generate --prompt-file <prompt.txt> ...`；
+  注意 5090-64GB 候选配置不跑 15 秒 0.9MP 及以上组合，任务结束必须保持自动关机。
+- 只部署了 API/Guide 所需依赖到 `.venv`（requests/aiohttp/certifi/cryptography）；本地 LoRA/GGUF 权重路径未安装，
+  当前工作区也没有 ComfyUI 节点环境；不要在没有确认的情况下安装全量依赖或下载几十 GB 模型。
+- 不得提交 `config/comfyui-user/minimax_h3_rewriter/api_secrets.enc`、SSH 缓存或任何 API Key；`api_profiles.json` 中只保存环境变量名。

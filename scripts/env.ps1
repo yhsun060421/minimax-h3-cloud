@@ -7,4 +7,7 @@ $env:XDG_DATA_HOME = Join-Path $ProjectRoot "data"
 $env:XDG_STATE_HOME = Join-Path $ProjectRoot "state"
 $env:COMPSHARE_CLI_PATH = Join-Path $ProjectRoot ".venv\Scripts\compshare.exe"
 $env:MINIMAX_H3_SSH_ASKPASS_PATH = Join-Path $ProjectRoot ".venv\Scripts\compshare-ssh-askpass.exe"
+$env:MINIMAX_H3_COMFY_USER_DIR = Join-Path $ProjectRoot "config\comfyui-user"
+$env:MINIMAX_H3_COMFY_MODELS_DIR = Join-Path $ProjectRoot "data\comfyui-models"
+$env:MINIMAX_H3_PROMPT_REWRITER_DIR = Join-Path $ProjectRoot "vendor\MiniMax-H3-Prompt-Rewriter"
 $env:PATH = (Join-Path $ProjectRoot ".venv\Scripts") + ";" + $env:PATH

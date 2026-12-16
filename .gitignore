@@ -20,3 +20,8 @@ __pycache__/
 
 # CompShare CLI 本地 SSH 缓存（含实例登录密码，禁止提交）
 config/compshare/ssh-cache.json
+
+# 提示词重写器：官方指南按许可从上游拉取、不随仓库分发；密钥文件禁止提交
+config/comfyui-user/minimax_h3_rewriter/guides/
+config/comfyui-user/minimax_h3_rewriter/api_secrets.enc
+config/comfyui-user/minimax_h3_rewriter/api_secrets.lock
