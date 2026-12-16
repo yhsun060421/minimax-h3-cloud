@@ -26,3 +26,9 @@ config/comfyui-user/minimax_h3_rewriter/guides/
 config/comfyui-user/minimax_h3_rewriter/api_secrets.enc
 config/comfyui-user/minimax_h3_rewriter/api_secrets.lock
 
+# 大智创作平台：安装包/解包应用体积大（含运行环境与模型资源），不提交；重新解包后按 docs/dazhi-web.md 打补丁
+vendor/DazhiApp/
+大智创作平台-0.1.0-安装包.exe
+# 著作权授权书原件（含个人签章，禁止提交/外传）
+大智创作平台-著作权授权书_*.pdf
+

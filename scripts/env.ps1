@@ -1,4 +1,4 @@
-# 将本项目的全部配置/数据/状态重定向到项目目录内（PowerShell）
+﻿# 将本项目的全部配置/数据/状态重定向到项目目录内（PowerShell）
 $script:ProjectRoot = Split-Path -Parent $PSScriptRoot
 
 $env:COMPSHARE_CONFIG_FILE = Join-Path $ProjectRoot "config\compshare\config.json"

@@ -18,6 +18,15 @@
 | `MiniMax-H3-本地多Agent视频生成方案.pdf` | 交付物：方案 PDF | 项目文件 |
 | `vendor/MiniMax-H3-Cloud/` | 上游插件源码（只读为主，不随意改动） | 项目文件 |
 | `vendor/MiniMax-H3-Prompt-Rewriter/` | **提示词重写器源码**（pytraveler/MiniMax-H3-Prompt-Rewriter-ComfyUI，MIT，v0.38.0） | 项目文件 |
+| `vendor/DazhiApp/` | **大智创作平台解包应用**（本地 Web 化，来源：`大智创作平台-0.1.0-安装包.exe`；体积大，gitignore） | 项目文件 |
+| `config/dazhi/film-agent.config.json` | 大智 film-agent 配置（端口 8191、数据目录、技能目录） | 配置 |
+| `data/dazhi/data/` | 大智项目库、任务记录、画布媒体、云视频配置（含密钥，gitignore） | 数据 |
+| `data/h3-minimax-bridge/jobs/` | 大智云视频桥接任务目录与成片 | 输出 |
+| `scripts/dazhi_proxy.mjs` | Tailscale 网页反代（0.0.0.0:3000 → 127.0.0.1:8191）与低安全上下文 polyfill | 项目文件 |
+| `scripts/h3_minimax_bridge.mjs` | 大智 MiniMax Video-V2 协议桥（127.0.0.1:18900 → `h3-cloud.mjs generate`） | 项目文件 |
+| `scripts/start-dazhi-stack.ps1` / `stop-dazhi-stack.ps1` / `status-dazhi-stack.ps1` | 大智 Web 栈启停与状态 | 项目文件 |
+| `docs/dazhi-web.md` | 大智 Web 化架构、端口、补丁清单、测试记录与排障 | 文档 |
+| `docs/队友使用指南-大智画布.md` | 队友 Tailscale 安装与画布访问说明 | 文档 |
 | `.venv/` | 项目内 Python 虚拟环境（CompShare CLI + 提示词重写器 API 依赖） | 项目文件 |
 | `config/compshare/config.json` | 优云智算 API 凭证（**含密钥，禁止打印/外传**） | 配置 |
 | `config/minimax-h3-cloud/config.json` | 插件配置（5090-64GB、实例 ID 等） | 配置 |
@@ -112,4 +121,35 @@ H3 官方结构化提示词（T2VA / I2VA / FL2VA / L2VA 的 `integrated_multimo
 - 只部署了 API/Guide 所需依赖到 `.venv`（requests/aiohttp/certifi/cryptography）；本地 LoRA/GGUF 权重路径未安装，
   当前工作区也没有 ComfyUI 节点环境；不要在没有确认的情况下安装全量依赖或下载几十 GB 模型。
 - 不得提交 `config/comfyui-user/minimax_h3_rewriter/api_secrets.enc`、SSH 缓存或任何 API Key；`api_profiles.json` 中只保存环境变量名。
+
+## 6. 大智创作平台（网页化 + 云视频 + 无限画布）
+
+**授权范围：** 依据项目根目录《大智创作平台-著作权授权书》（刘大智授权孙毅恒，2026-12-16），
+仅限**非商业教学 / 课堂 / 学习研究**：可反编译、调试、打补丁、去除授权校验、二次开发、
+部署到本机及 Tailscale 内网网页，并接入 MiniMax H3。授权书原件禁止提交 GitHub。
+
+**何时使用：** 需要把大智平台作为多人可见的无限画布，并通过画布/云视频面板调用优云 MiniMax H3 时。
+网页服务只负责界面与编排，模型算力仍在优云；云端关机时网站与已有画布仍可打开。
+
+**路径与入口：**
+- 服务：`film-agent`（127.0.0.1:8191）、`comfyui-gateway`（127.0.0.1:8190）、
+  `dazhi-proxy`（0.0.0.0:3000）、`h3-minimax-bridge`（127.0.0.1:18900，调用 `h3-cloud.mjs generate`）。
+- 访问：`http://100.108.46.6:3000/app/workspace?mode=canvas`（Tailscale 内网；本机/队友说明见 `docs/队友使用指南-大智画布.md`）。
+- 项目「MiniMax H3 短剧画布」：`058ec7ff-61d3-417f-abab-1a808f978c23`；
+  创作空间：`a86574f2-c829-4a15-8c67-56f5bfd0ec03`；画布：`AhlAdVNvICph3SKi5ovyR`。
+- 详细补丁、配置与排障见 `docs/dazhi-web.md`；上游大智解包与安装包已 gitignore，不能提交大体积文件与授权书。
+
+**启停命令：**
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\start-dazhi-stack.ps1    # 启动（WMI 常驻）
+powershell -ExecutionPolicy Bypass -File scripts\status-dazhi-stack.ps1   # 端口/进程/云实例状态
+powershell -ExecutionPolicy Bypass -File scripts\stop-dazhi-stack.ps1     # 停止本地 Web 栈
+```
+
+**规则：**
+- 大智云视频配置的 Base URL 为 `http://127.0.0.1:18900`（本地桥接），模型 `MiniMax-H3`；
+  生成必须经桥接调用 `h3-cloud.mjs generate`，结束后确认优云实例 `stopped`，不得长时间空转。
+- 修改 `vendor/DazhiApp/` 的补丁必须同步记录到 `docs/dazhi-web.md` 第 5 节。
+- 画布节点保存在浏览器本地 IndexedDB；服务端保存项目绑定、画布媒体与任务记录。
+- 代理绕过必须包含 `100.*;*.ts.net;cabbage`，否则浏览器访问 Tailscale 地址会 502。
 

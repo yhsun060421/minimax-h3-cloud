@@ -1,4 +1,4 @@
-# MiniMax H3 插件入口封装（PowerShell）
+﻿# MiniMax H3 插件入口封装（PowerShell）
 # 用法：.\scripts\h3.ps1 <onboard|provision|cloud> [参数...]
 # 示例：.\scripts\h3.ps1 cloud generate --aspect-ratio 16:9 --duration-seconds 10 --megapixels 0.98 --prompt-file tmp\prompt.txt
 . (Join-Path $PSScriptRoot "env.ps1")

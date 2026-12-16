@@ -24,6 +24,8 @@ minimax-h3/
 ├── docs/
 │   ├── patches.md               # 对上游插件的本地补丁说明（Windows 引号、ComfyUI 鉴权、价格上限）
 │   ├── prompt-rewriter.md       # 提示词重写器（普通提示词 → H3 官方格式）部署与使用说明
+│   ├── dazhi-web.md             # 大智创作平台 Web 化、云端 H3 桥接、补丁与测试记录
+│   └── 队友使用指南-大智画布.md  # 队友 Tailscale 安装与网页画布访问说明
 ├── config/comfyui-user/minimax_h3_rewriter/  # 提示词重写器 provider 配置与官方写作指南
 ├── logs/                        # 操作日志
 ├── outputs/                     # 成片归档（可选）
@@ -32,11 +34,15 @@ minimax-h3/
 │   ├── h3.ps1 / h3.sh           # 插件入口封装（onboard / provision / cloud）
 │   ├── h3_prompt.py             # 提示词重写器本地 CLI（profiles / guides / build / rewrite / check）
 │   ├── h3-prompt.ps1 / .sh      # 提示词重写器封装入口
+│   ├── dazhi_proxy.mjs          # 大智网页反代（Tailscale → 本地 8191）与浏览器 polyfill
+│   ├── h3_minimax_bridge.mjs    # 大智 MiniMax Video-V2 协议桥（18900 → h3-cloud.mjs）
+│   ├── start/stop/status-dazhi-stack.ps1  # 大智 Web 栈启停与状态
 │   └── comfy_shim/folder_paths.py  # 无 ComfyUI 的路径兼容层
 ├── tmp/                         # 临时文件（可随时清空）
 └── vendor/
     ├── MiniMax-H3-Cloud/        # 上游云端生成插件源码
-    └── MiniMax-H3-Prompt-Rewriter/  # 提示词重写器源码（MIT，v0.38.0）
+    ├── MiniMax-H3-Prompt-Rewriter/  # 提示词重写器源码（MIT，v0.38.0）
+    └── DazhiApp/                # 大智创作平台解包应用（本地 Web 化；体积大，gitignore）
 ```
 
 ## 提示词重写（普通提示词/剧本 → H3 官方格式）
@@ -56,6 +62,23 @@ minimax-h3/
 
 详细说明见 `docs/prompt-rewriter.md`。
 
+## 大智创作平台网页画布（Tailscale + MiniMax H3 云端）
+
+本机部署了大智创作平台的 Web 版，供 Tailscale 内网队友打开无限画布，并把画布/云端视频模型接到优云 MiniMax H3：
+
+- 网页入口（Tailscale 内网）：`http://100.108.46.6:3000/app/workspace?mode=canvas`
+- 项目直达（MiniMax H3 短剧画布）：
+  `http://100.108.46.6:3000/app/workspace?mode=canvas&project=058ec7ff-61d3-417f-abab-1a808f978c23&scopeId=a86574f2-c829-4a15-8c67-56f5bfd0ec03`
+- 队友须知：`docs/队友使用指南-大智画布.md`
+- 架构/端口/本地补丁/排障：`docs/dazhi-web.md`
+- 2 秒测试成片：`outputs/MiniMax-H3-2s-test.mp4`（画布节点 `dz-h3-test-2s`，云实例已确认 `stopped`）
+- 授权依据：项目根目录《大智创作平台-著作权授权书》，仅限非商业教学/课堂/学习研究；原件不提交 GitHub。
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\start-dazhi-stack.ps1
+powershell -ExecutionPolicy Bypass -File scripts\status-dazhi-stack.ps1
+powershell -ExecutionPolicy Bypass -File scripts\stop-dazhi-stack.ps1
+```
 
 ## 已完成配置
 
@@ -66,6 +89,8 @@ minimax-h3/
 - [x] 端到端跑通：文生视频 · 16:9 · 2 秒 · 0.2MP → 成片已下载（`data/minimax-h3-cloud/outputs/h3-20261216052701-66f4327b/`）
 - [x] 实例已关机，按量计费停止；状态 `stopped`，可随时充值后直接生成
 - [x] 已适配优云 ComfyUI 0.33.0 镜像的 Bearer 鉴权与 Windows 远程命令（见 `docs/patches.md`）
+- [x] 大智创作平台解包并封装为 Tailscale 网页（3000→8191，含 8190 网关与 18900 云视频桥）
+- [x] 大智云端视频模型接入 MiniMax H3，画布内完成 2 秒测试视频（5 秒级参数校验已放宽到 2 秒），云实例已 `stopped`
 
 ## 日常使用（充值后直接生成）
 
@@ -77,20 +102,20 @@ minimax-h3/
 #    建议写明：画面内容与运动、画幅、时长、清晰度
 
 # 2. 生成（示例：16:9 / 10 秒 / 0.98MP）
-.\scripts\h3.ps1 generate --aspect-ratio 16:9 --duration-seconds 10 --megapixels 0.98 --prompt-file tmp\prompt.txt
+.\scripts\h3.ps1 cloud generate --config config\minimax-h3-cloud\config.json --aspect-ratio 16:9 --duration-seconds 10 --megapixels 0.98 --prompt-file tmp\prompt.txt --output-dir outputs
 
 # 3. 查看状态（应为 stopped）
-.\scripts\h3.ps1 status
+.\scripts\h3.ps1 cloud status --config config\minimax-h3-cloud\config.json
 ```
 
 其他常用命令：
 
 ```powershell
-.\scripts\h3.ps1 status                         # 查看实例状态
-.\scripts\h3.ps1 start                          # 仅开机
-.\scripts\h3.ps1 stop --yes                     # 关机
-.\scripts\h3.ps1 provision plan                 # 只读查看库存与实时价格
-.\scripts\h3.ps1 generate --help                # 全部生成参数（首帧/尾帧/参考图）
+.\scripts\h3.ps1 cloud status --config config\minimax-h3-cloud\config.json   # 查看实例状态
+.\scripts\h3.ps1 cloud start --config config\minimax-h3-cloud\config.json    # 仅开机
+.\scripts\h3.ps1 cloud stop --config config\minimax-h3-cloud\config.json --yes # 关机
+.\scripts\h3.ps1 provision plan                                              # 只读查看库存与实时价格
+.\scripts\h3.ps1 cloud generate --help                                       # 全部生成参数（首帧/尾帧/参考图）
 ```
 
 支持模式：文生视频、首帧生视频、尾帧生视频、首尾帧生视频、参考图生视频（1–9 张）。
