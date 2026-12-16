@@ -23,7 +23,13 @@ minimax-h3/
 ├── state/minimax-h3-cloud/      # 运行状态
 ├── docs/
 │   ├── patches.md               # 对上游插件的本地补丁说明（Windows 引号、ComfyUI 鉴权、价格上限）
-│   └── prompt-rewriter.md       # 提示词重写器（普通提示词 → H3 官方格式）部署与使用说明
+│   ├── prompt-rewriter.md       # 提示词重写器（普通提示词 → H3 官方格式）部署与使用说明
+│   └── 队友使用指南-Toonflow画布.md  # 队友 Tailscale 安装与画布访问说明
+├── vendor/Toonflow-app/         # Toonflow AI 短剧画布（本地部署，不入库）
+├── data/toonflow/               # Toonflow 数据目录（workspaces / providers/h3yun.ts）
+├── data/h3-bridge/              # H3 桥接任务目录（prompt / h3-cloud 日志 / 成片）
+├── scripts/h3_bridge.mjs        # Toonflow → h3-cloud.mjs 本地桥接服务（127.0.0.1:18900）
+├── scripts/start-web-stack.ps1  # 一键启动 Toonflow + h3-bridge（stop/status 同名脚本）
 ├── config/comfyui-user/minimax_h3_rewriter/  # 提示词重写器 provider 配置与官方写作指南
 ├── logs/                        # 操作日志
 ├── outputs/                     # 成片归档（可选）
@@ -55,6 +61,18 @@ minimax-h3/
 ```
 
 详细说明见 `docs/prompt-rewriter.md`。
+
+## 团队画布（Toonflow + Tailscale）
+
+- Toonflow 画布运行在本机（总服务器只负责网站），访问地址：`http://100.108.46.6:3000`（Tailscale 节点 `cabbage`）。
+- 模型不跑在本机：画布视频节点 → `data/toonflow/providers/h3yun.ts` → `scripts/h3_bridge.mjs`（127.0.0.1:18900）→ `h3-cloud.mjs` → 优云 5090（按任务开机、完成后自动关机）。
+- 启停：
+  ```powershell
+  .\scripts\start-web-stack.ps1    # 启动 Toonflow:3000 + h3-bridge:18900
+  .\scripts\status-web-stack.ps1   # 检查网站、桥接与优云实例状态
+  .\scripts\stop-web-stack.ps1     # 停止本地网站与桥接
+  ```
+- 队友使用说明见 `docs/队友使用指南-Toonflow画布.md`。
 
 ## 已完成配置
 
