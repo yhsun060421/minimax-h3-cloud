@@ -173,3 +173,5 @@ powershell -ExecutionPolicy Bypass -File scripts\stop-dazhi-stack.ps1     # 停�
 - 私有仓库、密钥和原始素材隔离规则继续生效。仅提交代码、测试、脱敏架构与文档，不提交 data、config/hualong、授权书、原始素材或大型媒体。
 
 完整操作与限制见 `docs/film-production-pipeline.md` 和 `docs/film-v2-execution.md`。
+
+本机 V2 实例已交付：`white-gloves-v2` 最终视频位于 `data/film-projects/white-gloves-v2/output/white-gloves-4k-v2.mp4`，画布项目 ID 为 `YWUfZ-XUW_vKRxl174UKg`。最近自动化 QC 为 PASS，但总体 QC 明确是 INCOMPLETE（人工听审、OCR/伪字、场景遵循与声纹审查 pending）；报告路径 `output/qc_report.json`。不可把 pending 描述为通过。

@@ -14,6 +14,11 @@
 
 2026-12-17 查询的 5090/14核/64GiB 按量实例报价为每小时约 3.83 元，另有云盘报价项。预计 19 个任务的 GPU 在运行时间约 30–90 分钟，对应算力约 1.9–5.8 元，实际受库存、加载、重试和模型耗时影响。图像 API 的单张价格不在已确认资料中，不虚构报价。每任务自动关机与 30 分钟兜底关机继续生效。
 
-## 验收状态
+## V2 完成记录（2026-12-17）
 
-制作中。最终指标、具体产物、画布地址、未解决项和实例停止证据将在完成后追加。此文不预先声明任何未执行检查通过。
+- 最终成片：`data/film-projects/white-gloves-v2/output/white-gloves-4k-v2.mp4`（3840×2160、24fps、124 秒）；画布上传版：`data/film-projects/white-gloves-v2/output/white-gloves-4k-v2-canvas.mp4`。
+- 透明动效轨：`text/overlay/overlay_alpha.mov`，2976 帧 ProRes 4444 alpha；Alpha 证明与预览在同目录。
+- 自动化测试：V2 音频、核心、QC、动效测试共 28 项通过。
+- 自动化媒体 QC：`output/qc_report.json` 的 `automated_status=PASS`、无结构错误；总体 `status=INCOMPLETE`，因为连续视觉/场景遵循、完整听音、OCR 伪字和声纹比对仍需人工逐项审核。接触表 `tmp/final-review/contact.jpg` 可用于逐帧抽查；可见画面道具上存在疑似生成伪文字，故不得声称无字人工审核已通过。
+- 新画布：scope `9c1464db-5c67-45c3-bdd7-9447274ad748`，canvas project `YWUfZ-XUW_vKRxl174UKg`；经正常网页 UI 上传并保存 46 个节点（20 图、20 视频〔10 叙事段+9 桥段+1 成片〕、6 音频预览）。V1 画布未触碰。画布节点数据仍为浏览器本地存储，不会自动跨浏览器/设备同步；其他设备需要按媒体清单重新导入/添加。
+- 最后确认云端 H3 实例状态为 `stopped`。

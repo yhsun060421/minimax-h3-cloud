@@ -110,6 +110,11 @@ powershell -ExecutionPolicy Bypass -File scripts\stop-dazhi-stack.ps1
 
 透明层、混音、合成和质检说明见 `docs/film-production-pipeline.md`。独立模块可并行运行，桥段遵守真实端点依赖，单 GPU 付费任务通过排队及自动关机保护资源。
 
+
+### 《白手套》V2 当前交付
+
+V2 4K 成片：`data/film-projects/white-gloves-v2/output/white-gloves-4k-v2.mp4`（124 秒）；独立画布 ID `YWUfZ-XUW_vKRxl174UKg`，本机入口 `http://127.0.0.1:8191/canvas/YWUfZ-XUW_vKRxl174UKg`。画布当前 46 个节点。自动化 QC 为 PASS；整体报告为 INCOMPLETE，人工听审、OCR/伪字和场景审查尚待完成。详情见 `docs/film-v2-execution.md` 与 `docs/film-v2-canvas.md`。
+
 ## 已完成配置
 
 - [x] CompShare CLI 安装于 `.venv`（`compshare.exe` 0.5.11）

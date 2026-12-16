@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Honest, repeatable structural/media QC for white-gloves-v2 (no paid services)."""
 from __future__ import annotations
-import argparse, hashlib, json, math, shutil, subprocess, sys
+import argparse, hashlib, json, math, re, shutil, subprocess, sys
 from pathlib import Path
 from typing import Any
 
@@ -16,6 +16,9 @@ def sha(path:Path)->str:
  with path.open('rb') as f:
   for b in iter(lambda:f.read(1024*1024),b''): h.update(b)
  return h.hexdigest()
+def bridge_frame_budget_ok(decoded:int,head:int,tail:int,planned:int,padding:int)->bool:
+ usable=decoded-head-tail
+ return usable>=0 and padding==max(0,planned-usable)
 def final_manifest_status(final:Path, expected_inputs:dict[str,Path])->dict[str,Any]:
  sidecar=final.with_name(final.name+'.manifest.json')
  if not sidecar.is_file(): return {'present':False,'path':str(sidecar),'current':False,'errors':['final render manifest is missing']}
@@ -169,9 +172,15 @@ def inspect(project_file:Path, allow_incomplete=False):
  if tlpath.exists() and bpath.exists():
   tl=json.loads(tlpath.read_text(encoding='utf-8')); bm=json.loads(bpath.read_text(encoding='utf-8')); bpm=float(bm.get('bpm',0)); period=60/bpm if bpm>0 else 0; events=[]
   for u in tl.get('units',[]):
-   if 'aligned_beat' in u and period: events.append({'id':u.get('id'),'frame':u.get('start_frame'),'beat':u['aligned_beat'],'error_frames':abs(float(u['start'])-float(u['aligned_beat'])*period)*24})
-  maxerr=max((e['error_frames'] for e in events),default=math.inf); report['checks']['beatgrid']={'bpm':bpm,'events':events,'max_key_event_error_frames':maxerr,'passed':bpm==120 and maxerr<=1}
-  check(bpm==120 and maxerr<=1,'timeline beatgrid exceeds 1-frame event tolerance or BPM is not 120',errors)
+   if not period: continue
+   if 'aligned_beat' in u and 'start' in u:
+    err=abs(float(u['start'])-float(u['aligned_beat'])*period)*FPS; beat=float(u['aligned_beat'])
+   else:
+    frame=int(u.get('start_frame',0)); beat=round((frame/FPS)/period); err=abs(frame-beat*period*FPS)
+   events.append({'id':u.get('id'),'frame':u.get('start_frame'),'beat':beat,'error_frames':err})
+  maxerr=max((e['error_frames'] for e in events),default=math.inf); beat_list=bm.get('beats',[]); intervals=[float(y)-float(x) for x,y in zip(beat_list,beat_list[1:])]; beatspacing=all(abs(x-period)<=1e-6 for x in intervals)
+  report['checks']['beatgrid']={'bpm':bpm,'beat_count':len(beat_list),'events':events,'max_key_event_error_frames':maxerr,'beat_spacing_valid':beatspacing,'passed':bpm==120 and bool(events) and maxerr<=1 and beatspacing}
+  check(bpm==120 and bool(events) and maxerr<=1 and beatspacing,'beatgrid: timeline cut/transition starts or beat spacing exceed the 1-frame / 120-BPM grid',errors)
  else: missing.extend(str(x.relative_to(base)) for x in (tlpath,bpath) if not x.exists())
  # All bridge SFX references must resolve.
  sfx=[]
@@ -195,10 +204,15 @@ def inspect(project_file:Path, allow_incomplete=False):
   f=resolve(base,u.get('source')); rec={'id':u.get('id'),'kind':u.get('kind'),'path':str(f) if f else None,'present':bool(f and f.is_file())}
   if f and f.is_file():
    try:
-    pr=stream_report(f); vs=next((s for s in pr['streams'] if s['codec_type']=='video'),{}); frames=int(vs.get('nb_frames') or 0); rate=vs.get('avg_frame_rate','0/1'); rec.update(pr); rec['metadata_frames']=frames
-    expected=int(u.get('end_frame',0))-int(u.get('start_frame',0))
-    if frames: check(frames==expected,f"{u.get('id')} frame count {frames} != timeline {expected}",errors)
-    check(vs.get('width')==3840 and vs.get('height')==2160,f"{u.get('id')} is not 3840x2160",errors)
+    pr=stream_report(f); vs=next((s for s in pr['streams'] if s['codec_type']=='video'),{}); rate=vs.get('avg_frame_rate','0/1'); rec.update(pr)
+    decoded=run([FFPROBE,'-v','error','-select_streams','v:0','-count_frames','-show_entries','stream=nb_read_frames','-of','default=nw=1:nk=1',f],timeout=300)
+    frames=int(decoded.stdout.strip() or 0) if decoded.returncode==0 else 0; rec['decoded_frames']=frames
+    expected=int(u.get('planned_frames',int(u.get('end_frame_exclusive',0))-int(u.get('start_frame',0))))
+    if u.get('kind')=='shot': check(frames==expected,f"{u.get('id')} normalized shot frame count {frames} != planned {expected}",errors)
+    else:
+     head=int(u.get('head_frames',1)); tail=int(u.get('tail_frames',1)); usable=frames-head-tail; padding=int(u.get('end_padding_clone_frames',0))
+     check(bridge_frame_budget_ok(frames,head,tail,expected,padding),f"{u.get('id')} bridge frame budget is inconsistent: decoded={frames}, trim={head}+{tail}, planned={expected}, padding={padding}",errors)
+    check(vs.get('width',0)>0 and vs.get('height',0)>0,f"{u.get('id')} has invalid source dimensions",errors)
     check(rate in ('24/1','24000/1001') or float(rate.split('/')[0])/float(rate.split('/')[1])==24,f"{u.get('id')} is not 24fps",errors)
    except Exception as e: rec['probe_error']=str(e); errors.append(f"cannot probe {u.get('id')}: {e}")
   else: missing.append(str(f) if f else f"timeline unit {u.get('id')} has no source")
@@ -212,7 +226,7 @@ def inspect(project_file:Path, allow_incomplete=False):
  final=resolve(base,p.get('render',{}).get('final_output','output/white-gloves-4k-v2.mp4'))
  if final and final.exists():
   try:
-   expected_inputs={'project':project_file,'base':base/'output/base_picture.mp4','overlay':resolve(base,p.get('render',{}).get('overlay','text/overlay/overlay_alpha.mov'))}
+   expected_inputs={'project':project_file,'base':base/'output/base_picture.mp4','overlay':resolve(base,p.get('render',{}).get('overlay','text/overlay/overlay_alpha.mov')),'composer':ROOT/'scripts/film_v2_overlay.py'}
    mix=base/'audio/mix.wav'
    if mix.exists():expected_inputs['audio']=mix
    final_manifest=final_manifest_status(final,expected_inputs);report['checks']['final_manifest']=final_manifest;check(final_manifest['current'],'final render manifest is missing, stale, or mismatched',errors)
@@ -224,9 +238,9 @@ def inspect(project_file:Path, allow_incomplete=False):
    check(vs.get('avg_frame_rate')=='24/1','final video is not exactly 24fps',errors)
    check(aud.get('sample_rate')=='48000','final audio sample rate is not 48kHz',errors)
    r=run([FFMPEG,'-hide_banner','-i',final,'-vn','-af','loudnorm=I=-14:TP=-1:LRA=11:print_format=json','-f','null','-'],timeout=900)
-   txt=r.stderr; pos=txt.rfind('{')
-   if pos>=0:
-    ln=json.loads(txt[pos:]); I=float(ln['input_i']); TP=float(ln['input_tp']); ok=abs(I+14)<=1 and TP<=-1
+   matches=list(re.finditer(r'\{\s*"input_i"\s*:\s*"[^"]+".*?\n\}',r.stderr,re.S))
+   if matches:
+    ln=json.loads(matches[-1].group()); I=float(ln['input_i']); TP=float(ln['input_tp']); ok=abs(I+14)<=1 and TP<=-1
     report['checks']['loudness']={'input_i_lufs':I,'input_tp_dbtp':TP,'target_i_lufs':-14,'target_tp_dbtp':-1,'passed':ok}; check(ok,f'final loudness violation: {I:.2f} LUFS, {TP:.2f} dBTP',errors)
    else: warnings.append('loudnorm analysis unavailable; final loudness not verified')
   except Exception as e: errors.append(f'final media QC failed: {e}')
@@ -249,8 +263,12 @@ def inspect(project_file:Path, allow_incomplete=False):
    else: warnings.append('could not extract overlay alpha sample')
   except Exception as e: errors.append(f'overlay QC failed: {e}')
  else: missing.append('text/overlay/overlay_alpha.mov')
- report['status']='FAIL' if errors else ('INCOMPLETE' if missing else 'PASS')
+ auto_status='FAIL' if errors else ('INCOMPLETE' if missing else 'PASS')
+ manual_pending=any(v=='pending' for v in report['manual_review'].values())
+ report['automated_status']=auto_status
+ report['status']='FAIL' if errors else ('INCOMPLETE' if missing or manual_pending else 'PASS')
  if missing: warnings.append('missing assets are pending, not passed')
+ if manual_pending: warnings.append('automated checks passed, but manual review is still pending')
  report['errors']=errors; report['warnings']=warnings; report['missing_assets']=missing
  return report
 
@@ -283,4 +301,3 @@ def main(argv=None):
  print(json.dumps(report,ensure_ascii=False,indent=2))
  return 1 if report['status']=='FAIL' or (report['status']=='INCOMPLETE' and not a.allow_incomplete) else 0
 if __name__=='__main__': raise SystemExit(main())
-

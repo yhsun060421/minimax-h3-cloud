@@ -36,3 +36,12 @@ python scripts/film_v2_canvas.py --stage all --dry-run
 
 安全限制：每次上传都从 `connection.json` 读取 token（不打印），取新 scope revision/lease 并携带到上传 API。scope-project 不匹配即停止。此脚本仅上传正常媒体、输出清单；不会自动调用付费生成服务，也不声称 IndexedDB 节点已持久化或跨设备同步。
 
+
+
+## 已创建的 V2 画布（2026-12-17）
+
+- scope：`9c1464db-5c67-45c3-bdd7-9447274ad748`；canvas project：`YWUfZ-XUW_vKRxl174UKg`。
+- 本机网址：`http://127.0.0.1:8191/canvas/YWUfZ-XUW_vKRxl174UKg`。
+- 已通过页面的多文件上传控件创建并验证 46 个节点：20 张新版关键帧、10 段叙事视频、9 段 H3 桥接视频、1 个画布版成片、6 段音频预览。
+- 这 46 个网页节点保存在当前浏览器的 IndexedDB；媒体本身经本机正常媒体 API 入库。换浏览器/设备时不会自动复制画布节点，需使用 `output/canvas-v2-export.json` 和媒体 URL 清单重新导入/添加。
+- 项目默认标题仍为“无限画布 1”；未对浏览器本地数据库做直接写入或改名补丁。

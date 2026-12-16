@@ -24,6 +24,11 @@ class FilmV2QCTests(unittest.TestCase):
    (work/'audio'/'beat_map.json').write_text(json.dumps({'bpm':120}),encoding='utf-8')
    r=qc.inspect(work/'project.json');self.assertAlmostEqual(r['checks']['beatgrid']['max_key_event_error_frames'],2.4);self.assertFalse(r['checks']['beatgrid']['passed']);self.assertTrue(any('beatgrid' in x for x in r['errors']))
   finally:shutil.rmtree(work,ignore_errors=True)
+ def test_bridge_budget_accepts_truncation_and_declared_padding(self):
+  self.assertTrue(qc.bridge_frame_budget_ok(56,1,1,48,0))
+  self.assertTrue(qc.bridge_frame_budget_ok(46,1,1,48,4))
+  self.assertFalse(qc.bridge_frame_budget_ok(56,1,1,48,2))
+
  def test_final_manifest_requires_current_input_and_output_hashes(self):
   work=ROOT/'tmp'/'test-film-v2-qc-final-manifest';shutil.rmtree(work,ignore_errors=True);work.mkdir(parents=True)
   try:
