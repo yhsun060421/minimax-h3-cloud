@@ -24,6 +24,20 @@ class FilmV2QCTests(unittest.TestCase):
    (work/'audio'/'beat_map.json').write_text(json.dumps({'bpm':120}),encoding='utf-8')
    r=qc.inspect(work/'project.json');self.assertAlmostEqual(r['checks']['beatgrid']['max_key_event_error_frames'],2.4);self.assertFalse(r['checks']['beatgrid']['passed']);self.assertTrue(any('beatgrid' in x for x in r['errors']))
   finally:shutil.rmtree(work,ignore_errors=True)
+ def test_final_manifest_requires_current_input_and_output_hashes(self):
+  work=ROOT/'tmp'/'test-film-v2-qc-final-manifest';shutil.rmtree(work,ignore_errors=True);work.mkdir(parents=True)
+  try:
+   final=work/'final.mp4';project=work/'project.json';base=work/'base.mp4';overlay=work/'overlay.mov'
+   final.write_bytes(b'final-v1');project.write_bytes(b'project');base.write_bytes(b'base');overlay.write_bytes(b'overlay')
+   inputs={name:{'path':str(path.resolve()),'sha256':qc.sha(path)} for name,path in {'project':project,'base':base,'overlay':overlay}.items()}
+   data={'schema':'white-gloves-v2-final-v1','output':{'path':str(final.resolve()),'sha256':qc.sha(final)},'inputs':inputs}
+   sidecar=final.with_name(final.name+'.manifest.json');sidecar.write_text(json.dumps(data),encoding='utf-8')
+   self.assertTrue(qc.final_manifest_status(final,{'project':project,'base':base,'overlay':overlay})['current'])
+   base.write_bytes(b'base-changed')
+   result=qc.final_manifest_status(final,{'project':project,'base':base,'overlay':overlay})
+   self.assertFalse(result['current']);self.assertIn('final render is stale for input: base',result['errors'])
+  finally:shutil.rmtree(work,ignore_errors=True)
+
  def test_v1_hash_overlap_is_a_failure(self):
   with patch.object(qc,'sha',side_effect=lambda p:'same' if 'v1' in str(p) else 'same'):
    # Directly exercise documented rule independent of machine assets through hash candidate helper semantics.

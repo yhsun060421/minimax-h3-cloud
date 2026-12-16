@@ -16,6 +16,21 @@ def sha(path:Path)->str:
  with path.open('rb') as f:
   for b in iter(lambda:f.read(1024*1024),b''): h.update(b)
  return h.hexdigest()
+def final_manifest_status(final:Path, expected_inputs:dict[str,Path])->dict[str,Any]:
+ sidecar=final.with_name(final.name+'.manifest.json')
+ if not sidecar.is_file(): return {'present':False,'path':str(sidecar),'current':False,'errors':['final render manifest is missing']}
+ try: data=json.loads(sidecar.read_text(encoding='utf-8'))
+ except Exception as e: return {'present':True,'path':str(sidecar),'current':False,'errors':[f'final render manifest is unreadable: {e}']}
+ errors=[]
+ if data.get('schema')!='white-gloves-v2-final-v1': errors.append('final render manifest schema mismatch')
+ output=data.get('output',{})
+ if Path(output.get('path','')).resolve()!=final.resolve() or output.get('sha256')!=sha(final): errors.append('final output path/hash does not match manifest')
+ inputs=data.get('inputs',{})
+ for name,path in expected_inputs.items():
+  row=inputs.get(name,{})
+  if not path.is_file(): errors.append(f'current final input is missing: {name}')
+  elif Path(row.get('path','')).resolve()!=path.resolve() or row.get('sha256')!=sha(path): errors.append(f'final render is stale for input: {name}')
+ return {'present':True,'path':str(sidecar),'current':not errors,'errors':errors}
 def run(cmd, timeout=180):
  return subprocess.run([str(x) for x in cmd],capture_output=True,text=True,timeout=timeout)
 def probe(path:Path):
@@ -194,9 +209,13 @@ def inspect(project_file:Path, allow_incomplete=False):
   tl=json.loads(tlpath.read_text(encoding='utf-8')); frames=tl.get('total_frames',sum(int(u.get('end_frame',0))-int(u.get('start_frame',0)) for u in tl.get('units',[])))
   report['checks']['timeline_frames']={'actual':frames,'expected':2976,'passed':frames==2976}; check(frames==2976,f'timeline must total 2976 frames, got {frames}',errors)
  # final render audio/video checks
- final=next((x for x in (base/'output/final.mp4',base/'output/final_4k.mp4',base/'output/white-gloves-v2-final.mp4') if x.exists()),None)
- if final:
+ final=resolve(base,p.get('render',{}).get('final_output','output/white-gloves-4k-v2.mp4'))
+ if final and final.exists():
   try:
+   expected_inputs={'project':project_file,'base':base/'output/base_picture.mp4','overlay':resolve(base,p.get('render',{}).get('overlay','text/overlay/overlay_alpha.mov'))}
+   mix=base/'audio/mix.wav'
+   if mix.exists():expected_inputs['audio']=mix
+   final_manifest=final_manifest_status(final,expected_inputs);report['checks']['final_manifest']=final_manifest;check(final_manifest['current'],'final render manifest is missing, stale, or mismatched',errors)
    pr=stream_report(final); report['assets']['final_video']=pr; vs=next((s for s in pr['streams'] if s['codec_type']=='video'),{}); aud=next((s for s in pr['streams'] if s['codec_type']=='audio'),{})
    count=run([FFPROBE,'-v','error','-select_streams','v:0','-count_frames','-show_entries','stream=nb_read_frames','-of','default=nw=1:nk=1',final],timeout=900)
    decoded=int(count.stdout.strip() or 0) if count.returncode==0 else 0
@@ -211,7 +230,7 @@ def inspect(project_file:Path, allow_incomplete=False):
     report['checks']['loudness']={'input_i_lufs':I,'input_tp_dbtp':TP,'target_i_lufs':-14,'target_tp_dbtp':-1,'passed':ok}; check(ok,f'final loudness violation: {I:.2f} LUFS, {TP:.2f} dBTP',errors)
    else: warnings.append('loudnorm analysis unavailable; final loudness not verified')
   except Exception as e: errors.append(f'final media QC failed: {e}')
- else: missing.append('output/final.mp4 (final render pending)')
+ else: missing.append('output/white-gloves-4k-v2.mp4 (final render pending)')
  # Overlay is intentionally transparent before its first cue; sample the midpoint of the earliest actual cue.
  # Temporary extracted alpha frame lives under the project directory.
  overlay=resolve(base,p.get('render',{}).get('overlay','text/overlay/overlay_alpha.mov'))
