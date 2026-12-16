@@ -175,6 +175,9 @@ powershell -ExecutionPolicy Bypass -File scripts\stop-dazhi-stack.ps1     # 停�
    --first-frame-image --last-frame-image`，每段 2–15 秒，自动开机/下载/关机；结束后必须确认实例 `stopped`。
 5. **拼接与画布**：`scripts/film_pipeline.py assemble` 用 ffmpeg 拼接并输出 4K 成片；
    关键帧、分段视频、最终成片上传画布媒体并在画布新增节点。
+6. **硬约束**：分段只能落在剧本镜头硬切点，**不得把单一镜头拆分到两个视频片段**；
+   若必须拆分同一连续镜头，后段首帧必须直接复用前段尾帧同一张关键帧（同文件/同 URL）；
+   每段 H3 原生音频必须保留并在拼接后校验音轨，不得静音成片。
 
 **安全规则：**
 - GitHub 仓库必须保持 **Private**；火龙 API 凭证只存 `config/hualong/config.json`，该目录已 gitignore，

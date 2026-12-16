@@ -96,6 +96,9 @@ powershell -ExecutionPolicy Bypass -File scripts\stop-dazhi-stack.ps1
 5. **ffmpeg 拼接**：`scripts/film_pipeline.py assemble` 输出 4K 成片（含 2 秒片名卡）。
 6. **更新画布**：关键帧、分段视频与最终成片上传画布媒体并落到画布节点。
 
+> 硬规则：分段边界必须落在剧本镜头硬切点，不把单一镜头拆到两个片段；若必须拆分同一镜头，
+> 后段首帧必须复用前段尾帧的同一张关键帧。每段 H3 原生音频（对白/音景/配乐）必须保留并在成片中校验。
+
 详细架构、命令与安全要求见 `docs/film-production-pipeline.md`；第一个落地项目为
 `data/film-projects/white-gloves/project.json`（《白手套》AI 短剧宣传片）。
 
