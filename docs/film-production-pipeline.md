@@ -1,121 +1,42 @@
-# Skill 驱动影视长视频生产流水线（剧本 + 人物建模图 → 4K 关键帧 → MiniMax H3 多段视频 → 画布）
+# V2 影视宣传片生产架构
 
-本流水线把「剧本 + 人物建模图片」到「约 2 分钟高清晰度成片 + 画布更新」串成可重复执行的架构。
+本项目按根目录 `AGENT_GUIDE_HORROR_TRAILER_V2.md` 执行。第一版已归档在 `data/film-projects/white-gloves/` 和 `outputs/白手套-4K成片.mp4`。新版使用 `white-gloves-v2` 独立目录和新画布，禁止复用第一版生成的关键帧、提示词、视频、声音和其他中间产物。
 
-## 0. 安全与前提
+## 制作与依赖
 
-- GitHub 仓库 `yhsun060421/minimax-h3-cloud` 已确认是 **Private**。
-- 火龙 API 凭证保存在 `config/hualong/config.json`（已加入 `.gitignore`），禁止打印、提交或写入日志。
-- 人物素材与剧本在 `恐怖片素材/`（已忽略提交，仅本地使用）。
-- 授权范围：大智创作平台仅限非商业教学 / 课堂 / 学习研究（见项目根目录授权书）。
+1. 从原始 PDF 和人物图重新分析。应用 `ai-film-router`、`h3-script-video-prompter`、`h3-prompt-writing`、`director-laozhi`、`deepwhite-director-shooting-v3-7`、`neoimage-prompt-engine` 的相关规范。每个 Skill 的源文件哈希进入项目溯源。
+2. 制作 schema_version=2 的镜头表。每个镜头含时间、景别、动作、运镜、焦段、轴线、焦点和出点转场。单一连续镜头保持完整。
+3. 全新生成 20 张 4096×2304 首尾关键帧。原始人物图只负责身份，场景、服装、姿态按新分镜描述，避免把参考图的多视图布局带入画面。
+4. 生成十个 H3 叙事片段。三字段提示词包含全部段内镜头。禁止生成文字，非叙事音乐为 N/A，仅保留现场音和指定对白。
+5. 从实际成片按解码帧号抽取真实首尾帧，再生成九个 H3 过渡桥段。桥段含一个主运镜和一个主效果，不夹断台词。端点和视频均记录 SHA256，源片重生成会使桥段失效。
+6. 精确整理成 24fps 时间线。叙事片段 106 秒，桥段 18 秒，总长 124 秒，所有主要节点处于 120BPM 的半秒节拍网格。桥段端点重复帧按清单裁剪，不用直接硬切替代桥段。
+7. 并行生成一条连续原创恐怖配乐、独立环境与转场 SFX、血色文字透明层。依次强化不协和弦乐纹理、低频脉冲、机械节奏、反向渐强、突然留白与最终冲击。
+8. 独立输出 V1 基础画面、A1 混音、V2 透明层。后者使用定制程序逐帧绘制烟雾、墨迹扩散、乳胶般拉伸、滴落粒子和局部故障。中文文字由本机字体绘制，不调用 H3 出字。
+9. 最终合成、抽帧、音频响度检测、文字与身份复核。发布新画布，第一版画布不变。
 
-## 1. 总体流程
+## 模块与命令
 
-```text
-剧本文件 + 人物建模图
-  │
-  ├─ [1] Skill 分析（先走 skill，再交给模型）
-  │      vendor/AI-Film-Skills/.../skills/
-  │      ├─ ai-film-router                项目入口与阶段路由
-  │      ├─ h3-script-video-prompter      剧本 → 5–15s 分段、气闸缓冲、审核
-  │      ├─ h3-prompt-writing             官方 H3 三段式 / 六段式写法
-  │      ├─ deepwhite-director-shooting-v3-7 / director-laozhi  导演镜头、景别、轴线、表演
-  │      └─ neoimage-prompt-engine        建图/改图提示词六段式与参考图分工
-  │      → 输出：镜头表 + 每段 H3 提示词 + 每段首尾关键帧提示词
-  │
-  ├─ [2] 4K 首尾关键帧生成（火龙 GPT-Image-2.6）
-  │      scripts/hualong_image.py / scripts/film_pipeline.py keyframes
-  │      人物建模图作为 identity 参考（/v1/images/edits），显式 4096x2304（16:9 4K）
-  │      每段生成 first/last 两张关键帧，用于 FL2VA 首尾帧生视频与跨段衔接
-  │
-  ├─ [3] MiniMax H3 提示词构建
-  │      scripts/h3_prompt.py / h3-script-video-prompter 规则
-  │      每段含 integrated_multimodal_description / overall_soundscape / non_diegetic_music
-  │      Speaker ID 全片固定，台词放 <d>[Chinese] ...</d>，英文描述
-  │
-  ├─ [4] MiniMax H3 云端生成（多段 2–15s）
-  │      scripts/film_pipeline.py videos
-  │      逐段调用 h3-cloud.mjs generate --first-frame-image --last-frame-image
-  │      自动开机 → 生成 → 下载 → 自动关机；每段约 1–3 分钟
-  │
-  ├─ [5] 拼接与成片
-  │      scripts/film_pipeline.py assemble
-  │      ffmpeg concat 全部片段 + 2 秒黑底白字片名
-  │      4K (3840x2160) lanczos 升采样 + 轻锐化，H.264 + AAC
-  │
-  └─ [6] 回写大智画布
-         关键帧、分段视频、最终成片上传 /api/canvas/media 并通过画布节点展示
-```
+- `scripts/plan_white_gloves_v2.py` 编写独立的新分镜、角色声音策略、提示词、桥段、文字与 SFX 时间表。已有 V2 生成素材时勿随意改写项目计划。
+- `scripts/film_v2_core.py --project white-gloves-v2 validate` 为非付费门禁。
+- 核心动作包括 `keyframes`、`shots`、`boundaries`、`bridges`、`assemble-picture`、`qc`，支持 `--resume`、`--only` 和 `--dry-run`。
+- `scripts/film_v2_audio.py --project white-gloves-v2 prepare` 生成完整原创声音设计。`mix` 保留 H3 叙事音频，合入配乐、SFX 与环境，做避让与双遍响度归一化。
+- `scripts/film_v2_overlay.py` 提供预览、透明层独立渲染与最终合成，具体选项见其 `--help`。
+- 付费前必须运行 validate 和本地单元测试，确认云端实时价格、余额与实例状态。图像并发默认三，单实例 H3 任务串行，每次自动关机。
 
-## 2. 关键命令
+## 声音边界与验收诚实性
 
-```powershell
-# 1) 批量生成全部段落的 4K 首尾关键帧（3 并发）
-.venv\Scripts\python.exe scripts\film_pipeline.py keyframes --project white-gloves --workers 3 --resume
+H3 CLI 目前没有音频参考参数。Speaker ID 无法保证声线。本版让每个有台词角色只出现一次原生声音表演，避免同角色被不同 H3 任务重新采样。S1 来自 s10，S2 来自 s08，S3 来自 s09。参考音由这些实际输出提取，作为溯源和复核资料。此方案没有实现参考音条件生成，不能声称完成声音克隆或跨片段说话人嵌入相似度验证。若进一步扩展多次对白，应先实现并小样验证真实音频参考，或取得用户确认后使用统一配音与口型方案。
 
-# 单张关键帧（可指定人物参考图）
-.venv\Scripts\python.exe scripts\hualong_image.py --prompt-file tmp\prompt.txt --output data\film-projects\white-gloves\keyframes\s01_first.png --size 4096x2304 --model gpt-image-2.6-free --ref 恐怖片素材\微信图片_20261216161258_121_1165.png
+BGM 只用一条连续原创母带。配乐以确定性的 NumPy/SciPy 合成实现，所有音符与音效均来自新计算，无外部采样许可问题。节拍设计网格和实测音频分析必须区分。目标为 48kHz stereo、约 -14 LUFS、真峰值不高于 -1 dBTP。原生片段是否残留配乐、台词是否正确和音色是否合适仍需听感检查，未完成项保持 pending。
 
-# 2) 逐段生成 MiniMax H3 视频（自动使用首尾帧）
-.venv\Scripts\python.exe scripts\film_pipeline.py videos --project white-gloves
+## 数据与复现
 
-# 只跑某几段
-.venv\Scripts\python.exe scripts\film_pipeline.py videos --project white-gloves --only s01,s02
+新版目录包含 `project.json`、`prompts/`、`keyframes/`、`clips/`、`bridges/`、`frames/boundaries/`、`audio/`、`text/overlay/`、`timeline.json`、`manifests/` 和 `output/`。生成前后记录输入、提示词、设置、文件哈希、帧号与输出路径。哈希一致才允许续跑复用本版成果。模型本身随机性与程序层可复现分开记录。
 
-# 3) 拼接 + 4K 输出
-.venv\Scripts\python.exe scripts\film_pipeline.py assemble --project white-gloves
+## 分辨率、限制与安全
 
-# 4) 确认云端实例已关机
-powershell -ExecutionPolicy Bypass -File scripts\h3.ps1 cloud status --config config\minimax-h3-cloud\config.json
-```
+图像模型采用本地配置中的火龙 API，密钥不进入文档、日志或 Git。H3 运行时限制为单次 2–15 秒和 0.2–1MP，超过 13 秒时使用保守的 0.8MP，其他片段默认 0.98MP。交付 3840×2160，H3 底片经过升采样，不能声称原生 4K 视频。
 
-## 3. 项目数据布局
+透明层应有真实 Alpha、中文字体清晰、独立可重渲染。最终画面、声音与文字均以实测质检为准。OCR、听感、音色相似度等尚未检查时禁止伪造通过。
 
-```text
-data/film-projects/<project-id>/
-├── project.json          # 分段、时长、首尾关键帧提示词、H3 提示词、人物参考图映射
-├── keyframes/            # <seg>_first.png / <seg>_last.png（4096x2304 4K）
-│   └── manifest.json
-├── prompts/              # <seg>.txt（H3 三段式提示词）
-├── clips/<seg>/          # 每段 H3 生成产物与 h3-cloud 日志
-│   └── manifest.json
-└── output/               # 拼接后的 4K 成片、concat.txt、片名卡
-```
-
-## 4. Skill 规则摘要（实际生效部分）
-
-- **分段**：按剧本时间戳切分为 5–15 秒独立段落；长段可多镜头；段间用 `===` 分隔。
-- **一致性**：每段首次出现角色重述完整外观；Speaker ID 全片固定（如林默 S1、妻子 S2、刑警 S3）；
-  段间通过「气闸缓冲法」在前 2 秒保持构图与微小动作，避免串联画面崩坏。
-- **景别与镜头**：明确远/中/近景、推拉摇移、机位与轴线；一个镜头只设一个主动作/主动机运动。
-- **关键帧衔接**：每段生成 first/last 关键帧，作为 H3 FL2VA 首尾帧；相邻段尾帧与下一段首帧保持相同
-  人物状态、道具状态、光线与场景锚点，解决 MiniMax H3 单次 2–15 秒无法直接生成 2 分钟长片的问题。
-- **音频**：`overall_soundscape` 写环境音/动作音，`non_diegetic_music` 只写乐器、速度、节奏与动态，不写抽象情绪词。
-
-## 4.1 分段与衔接硬规则（必须遵守）
-
-1. **只能按剧本镜头硬切点分段**：一个独立镜头不能被拆到两个 15 秒片段里；每段 5–15 秒，段内可含多个完整镜头。
-2. 如果确实必须把一个连续镜头拆开，则**后一段首帧必须使用前一段尾帧的同一张关键帧图片**（同一文件/同一 URL，不得重新生图），否则禁止拆分。
-3. 相邻片段只有在镜头切点处才能硬切；跨段不得让同一角色/道具状态发生不可解释跳变。
-4. **语音必须保留**：H3 每段原生生成音频（对白/旁白/音景/配乐），拼接时使用 ffmpeg 保留 AAC 音频流；最终成片校验存在 audio stream。
-5. 当前《白手套》按原始镜头硬切点拆为 10 段（15+13+14+13+8+15+12+13+7+15 = 125 秒），全部边界均在镜头硬切点。
-
-## 5. 生图模型说明
-
-- 默认 `config/hualong/config.json` 指向 `https://api.hualong-ai.com`，模型 `gpt-image-2.6-free`。
-- 实测 2026-12-16：`gpt-image-2.6-flare-official` 在 `4096x2304` 下上游返回 502；`gpt-image-2.6-free`
-  在 `4096x2304` 返回 4K 图片（4096x2304，PNG 约 10MB，约 40 秒/张），且 `/v1/images/edits`
-  支持上传人物建模参考图保持身份。模型与尺寸可在 `project.json` 的 `image` 字段调整。
-- `"4K"` 字符串不被上游接受，必须写显式像素尺寸（16:9 用 `4096x2304` 或 `3840x2160`）。
-
-
-## 6. 首个落地项目：《白手套》AI 短剧宣传片（2026-12-17 完成）
-
-- 输入：`恐怖片素材/《白手套》AI短剧宣传片修改版.pdf`（约 2 分 05 秒）+ 两张人物建模图（林默 / 妻子）。
-- Skill 产物：10 段镜头硬切分段（15+13+14+13+8+15+12+13+7+15 = 125 秒），不拆单一镜头；每段含完整三段式 H3 提示词。
-- 关键帧：19 张 GPT-Image-2.6 4K 首尾关键帧（4096×2304）→ `data/film-projects/white-gloves/keyframes/`。
-- 视频：10 段 MiniMax H3 FL2VA 生成（每段含原生 AAC 对白/音景/配乐），云实例生成结束已确认 `stopped`。
-- 母版成片：`outputs/白手套-4K成片.mp4`（3840×2160，24fps，H.264 + AAC，2 分 10 秒含 2 秒片名卡，约 290 MiB）；
-  画布播放版 `data/film-projects/white-gloves/output/white-gloves-4k-canvas.mp4`（189 MiB，< 256 MiB 上传限制）。
-- 画布：`AhlAdVNvICph3SKi5ovyR` 已写入 19 个关键帧节点、10 个分段成片节点、1 个最终 4K 成片节点与 1 个制作说明节点（共 32 节点，画布本地持久化已验证）。
-- 画布入口：`http://100.108.46.6:3000/app/workspace?mode=canvas&project=058ec7ff-61d3-417f-abab-1a808f978c23&scopeId=a86574f2-c829-4a15-8c67-56f5bfd0ec03`。
+GitHub 保持 Private。`config/hualong/`、云端凭证、data、state、logs、原始素材、授权书及应用资源不提交。网站在家用电脑运行，模型在优云运行。云端关机后网站与已发布作品仍可访问。

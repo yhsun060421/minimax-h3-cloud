@@ -153,35 +153,23 @@ powershell -ExecutionPolicy Bypass -File scripts\stop-dazhi-stack.ps1     # 停�
 - 画布节点保存在浏览器本地 IndexedDB；服务端保存项目绑定、画布媒体与任务记录。
 - 代理绕过必须包含 `100.*;*.ts.net;cabbage`，否则浏览器访问 Tailscale 地址会 502。
 
-## 7. Skill 驱动影视长视频流水线（剧本 + 人物建模图 → 4K 关键帧 → H3 多段 → 画布）
+## 7. V2 恐怖片宣传片流水线
 
-**何时使用：** 用户提供剧本文件 + 人物建模图片，需要先做剧本/镜头分析、生成首尾关键帧、
-构建 MiniMax H3 提示词、生成超过 15 秒的长视频并放回画布时。
+用户交付剧本和人物建模图后，先读取 `AGENT_GUIDE_HORROR_TRAILER_V2.md`，再按已部署的影视 Skill 分析剧本、角色、轴线、景别、表演、镜头与关键帧。沿用已有剧情事实，允许用户要求的宣传片节奏剪辑。主入口为 `scripts/plan_white_gloves_v2.py` 和 `scripts/film_v2_core.py`。
 
-**顺序（必须按此顺序，不得跳过 skill）：**
-1. **先走 skill**：`vendor/AI-Film-Skills/文娱岛_AI影视Skills_学生分享包_20261209/skills/`
-   - `ai-film-router` 入口与阶段路由；
-   - `h3-script-video-prompter` 剧本 → 5–15 秒独立分段、气闸缓冲、双视角审核；
-   - `h3-prompt-writing` 官方三段式/六段式规范；
-   - `deepwhite-director-shooting-v3-7` / `director-laozhi` 景别、轴线、镜头与表演；
-   - `neoimage-prompt-engine` 参考图分工与建图提示词。
-2. **4K 首尾关键帧**：`scripts/hualong_image.py` / `film_pipeline.py keyframes`，火龙
-   `https://api.hualong-ai.com` 的 GPT-Image-2.6，显式 `4096x2304`（16:9 4K），人物建模图作为
-   `/v1/images/edits` 参考图保持身份；每段生成 `first`/`last` 两张用于衔接与 FL2VA。
-3. **H3 提示词构建**：用 `h3-script-video-prompter`/`h3-prompt-writing` 规则或 `scripts/h3_prompt.py`，
-   输出三段式字段（integrated_multimodal_description / overall_soundscape / non_diegetic_music），
-   Speaker ID 全片固定，中文台词放 `<d>[Chinese] ...</d>`。
-4. **云端生成**：`scripts/film_pipeline.py videos` 逐段调用 `h3-cloud.mjs generate
-   --first-frame-image --last-frame-image`，每段 2–15 秒，自动开机/下载/关机；结束后必须确认实例 `stopped`。
-5. **拼接与画布**：`scripts/film_pipeline.py assemble` 用 ffmpeg 拼接并输出 4K 成片；
-   关键帧、分段视频、最终成片上传画布媒体并在画布新增节点。
-6. **硬约束**：分段只能落在剧本镜头硬切点，**不得把单一镜头拆分到两个视频片段**；
-   若必须拆分同一连续镜头，后段首帧必须直接复用前段尾帧同一张关键帧（同文件/同 URL）；
-   每段 H3 原生音频必须保留并在拼接后校验音轨，不得静音成片。
+- V1 归档在 `data/film-projects/white-gloves/`，不得覆盖、引用或复制其生成图片、提示词、片段、配乐和中间产物到本次 V2。
+- V2 独立项目为 `data/film-projects/white-gloves-v2/`。只允许重用原始 PDF、原始人物图、通用程序与本地配置。
+- `project.json` 使用 schema_version=2，包含 shots、bridges、characters、music、text_cues、sfx_cues、timeline 和 render。先完成 validate 和非付费测试。
+- 每段包含严格时间区间的镜头表，一个镜头明确主动作、主运镜、焦段、轴线、焦点和出点转场。保持连续镜头完整。
+- 所有 H3 提示词必须具备三个官方字段，明确禁止字、字幕、标志、水印和叠加图形。非叙事音乐为 N/A，仅生成现场声、对白、动作声。
+- 每两个相邻叙事片段之间必须有独立 H3 FL2VA 桥段。端点来自前片真实尾帧和后片真实首帧，记录文件哈希、源帧号和依赖。源片变化后桥段失效。桥段不能夹断对白。
+- 本版为 106 秒叙事片段加 18 秒桥段，共 124 秒。原始 H3 输出按帧精确整理为 24fps，片名覆盖最后五秒，不附加旧 drawtext 片名卡。
+- 全片使用一条原创连续配乐，独立 BGM、叙事音频、环境底噪、SFX 分轨输出。音乐结构、文字和桥段按节拍设计。桥段均有独立 SFX。保留叙事音频，混音为 48kHz stereo，目标 -14 LUFS、真峰值不高于 -1 dBTP。
+- H3 CLI 目前不支持音频参考输入，禁止声称已支持。本版每个有台词角色只使用一次 H3 原生声音表演，避免跨段分别重采样同一声线。参考音由实际成片提取用于复核，不能把 Speaker ID 或自比较当成音色锁定证明。若改为多次表演，须先实现真实音频参考，或明确提出并获确认的外部配音路线。
+- 字幕、片名和血色烟雾、墨迹扩散、故障等由独立可复现透明层渲染，不交给 H3 生成。`scripts/film_v2_overlay.py` 使用定制逐帧程序，导出 ProRes4444 Alpha，不使用旧静态 drawtext。
+- `scripts/film_v2_audio.py` 生成原创音乐和 SFX，并处理连续混音与响度。声学/画面质检未经实际检查时必须保持 pending，不能自动伪造通过。
+- 并行执行独立任务。人物关键帧、声音设计、透明层、代码测试可并行。真实帧桥段有源片依赖。当前单个云实例的付费任务串行，以免一个任务自动关机中断另一个任务。每任务自动关机，并有兜底关机。
+- 新版发布到独立新画布，保留 V1 画布与成片。导出交付视频、完整清单、质检报告、画布发布记录。
+- 私有仓库、密钥和原始素材隔离规则继续生效。仅提交代码、测试、脱敏架构与文档，不提交 data、config/hualong、授权书、原始素材或大型媒体。
 
-**安全规则：**
-- GitHub 仓库必须保持 **Private**；火龙 API 凭证只存 `config/hualong/config.json`，该目录已 gitignore，
-  不得打印、回显、提交或写入日志/文档。
-- 技能包 `vendor/AI-Film-Skills/`、原始素材 `恐怖片素材/`、压缩包与 `data/` 均不提交 GitHub。
-- 完整说明：`docs/film-production-pipeline.md`；当前项目：`data/film-projects/white-gloves/project.json`。
-
+完整操作与限制见 `docs/film-production-pipeline.md` 和 `docs/film-v2-execution.md`。

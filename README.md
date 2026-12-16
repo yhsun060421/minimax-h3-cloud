@@ -80,27 +80,35 @@ powershell -ExecutionPolicy Bypass -File scripts\status-dazhi-stack.ps1
 powershell -ExecutionPolicy Bypass -File scripts\stop-dazhi-stack.ps1
 ```
 
-## Skill 驱动影视长视频流水线（剧本 + 人物建模图 → 4K 关键帧 → H3 多段 → 画布）
+## V2 恐怖片宣传片生产
 
-用于制作超过 MiniMax H3 单次 15 秒上限的长片（如 2 分钟宣传片），并保证跨段衔接：
+先按 `AGENT_GUIDE_HORROR_TRAILER_V2.md` 和影视 Skill 处理原始剧本及人物图，生成可校验的结构化镜头、关键帧、桥段、声音与文字时间表。
 
-1. **先走 Skill**：`vendor/AI-Film-Skills/` 中的 `ai-film-router`、`h3-script-video-prompter`、
-   `h3-prompt-writing`、`deepwhite-director-shooting-v3-7`、`director-laozhi`、`neoimage-prompt-engine`
-   ——完成剧本拆解、5–15 秒分段、远/中/近景镜头表、气闸缓冲、Speaker ID 与一致性规则。
-2. **GPT-Image-2.6 4K 首尾关键帧**：`scripts/hualong_image.py` / `scripts/film_pipeline.py keyframes`
-   调用火龙 API（`config/hualong/config.json`，已 gitignore，含密钥禁止提交/打印），显式 `4096x2304`、
-   用人物建模图片作为 `/v1/images/edits` 参考图；每段生成 first/last 两张用于衔接。
-3. **H3 提示词构建**：按 skill 规范生成三段式提示词（画面/音景/配乐），中文台词保留 `<d>`。
-4. **云端多段生成**：`scripts/film_pipeline.py videos` 逐段调用 `h3-cloud.mjs generate --first-frame-image
-   --last-frame-image`，自动开关机；结束确认云实例 `stopped`。
-5. **ffmpeg 拼接**：`scripts/film_pipeline.py assemble` 输出 4K 成片（含 2 秒片名卡）。
-6. **更新画布**：关键帧、分段视频与最终成片上传画布媒体并落到画布节点。
+```text
+原始剧本 + 人物图
+  → Skill 导演分析 → V2 镜头表和时间线 → 非付费校验
+  ├─ 全新 4K 首尾关键帧 → H3 叙事片段
+  │    → 抽取实际首尾帧 → H3 FL2VA 过渡桥段 → V1 基础画面
+  ├─ 一条原创连续配乐 + 节拍图 + 独立 SFX + 叙事音频 → A1 混音
+  └─ 定制逐帧血色文字、烟雾、墨迹和故障 → V2 透明动效层
+  → V1 + A1 + V2 → 4K 成片 → 实测质检 → 独立新画布
+```
 
-> 硬规则：分段边界必须落在剧本镜头硬切点，不把单一镜头拆到两个片段；若必须拆分同一镜头，
-> 后段首帧必须复用前段尾帧的同一张关键帧。每段 H3 原生音频（对白/音景/配乐）必须保留并在成片中校验。
+本次项目为 `white-gloves-v2`，124 秒。叙事片段总长 106 秒，九个桥段共 18 秒。V1 `white-gloves` 及其全部生成素材保持归档，不参与本次制作。当前 H3 底片约 1MP，4K 交付包含升采样，关键帧和文字层单独记录真实尺寸。
 
-详细架构、命令与安全要求见 `docs/film-production-pipeline.md`；第一个落地项目为
-`data/film-projects/white-gloves/project.json`（《白手套》AI 短剧宣传片）；成片见 `outputs/白手套-4K成片.mp4`（3840x2160，2 分 10 秒，含原生语音/音景/配乐与 2 秒片名卡），画布节点已同步 19 张关键帧 + 10 段成片 + 最终成片。
+段内镜头按动作和运镜切换，段间必须使用由真实成片端点生成的桥段。H3 显式关闭非叙事音乐、禁止文字和水印，保留现场音频。文字和恐怖动效由代码透明层承担。单一连续镜头仍禁止随意拆分。
+
+```powershell
+.venv/Scripts/python.exe scripts/plan_white_gloves_v2.py
+.venv/Scripts/python.exe scripts/film_v2_core.py --project white-gloves-v2 validate
+.venv/Scripts/python.exe scripts/film_v2_audio.py --project white-gloves-v2 prepare
+.venv/Scripts/python.exe scripts/film_v2_core.py --project white-gloves-v2 keyframes --workers 3 --resume
+.venv/Scripts/python.exe scripts/film_v2_core.py --project white-gloves-v2 shots --workers 1 --resume
+.venv/Scripts/python.exe scripts/film_v2_core.py --project white-gloves-v2 bridges --workers 1 --resume
+.venv/Scripts/python.exe scripts/film_v2_core.py --project white-gloves-v2 assemble-picture
+```
+
+透明层、混音、合成和质检说明见 `docs/film-production-pipeline.md`。独立模块可并行运行，桥段遵守真实端点依赖，单 GPU 付费任务通过排队及自动关机保护资源。
 
 ## 已完成配置
 
@@ -146,6 +154,6 @@ powershell -ExecutionPolicy Bypass -File scripts\stop-dazhi-stack.ps1
 ## 注意事项
 
 - 实例按量计费约 ¥3.15–3.37/小时；`generate` 默认任务结束立即关机，并设置 30 分钟兜底关机。
-- 不要使用 `--keep-running`，除非确实需要保持实例运行。
+- 本项目的付费生成任务禁止使用 `--keep-running`，每任务自动关机。
 - `config/` 下含密钥文件，请勿上传、提交或发送给他人。
 - 项目内所有命令通过 `scripts/env.ps1`（或 `scripts/env.sh`）设置环境变量，把配置/数据/状态重定向到本项目。
