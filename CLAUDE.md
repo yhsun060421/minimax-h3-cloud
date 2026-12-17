@@ -166,7 +166,7 @@ powershell -ExecutionPolicy Bypass -File scripts\stop-dazhi-stack.ps1     # 停�
 - 本版为 106 秒叙事片段加 18 秒桥段，共 124 秒。原始 H3 输出按帧精确整理为 24fps，片名覆盖最后五秒，不附加旧 drawtext 片名卡。
 - 全片使用一条原创连续配乐，独立 BGM、叙事音频、环境底噪、SFX 分轨输出。音乐结构、文字和桥段按节拍设计。桥段均有独立 SFX。保留叙事音频，混音为 48kHz stereo，目标 -14 LUFS、真峰值不高于 -1 dBTP。
 - H3 CLI 目前不支持音频参考输入，禁止声称已支持。本版每个有台词角色只使用一次 H3 原生声音表演，避免跨段分别重采样同一声线。参考音由实际成片提取用于复核，不能把 Speaker ID 或自比较当成音色锁定证明。若改为多次表演，须先实现真实音频参考，或明确提出并获确认的外部配音路线。
-- 字幕、片名和血色烟雾、墨迹扩散、故障等由独立可复现透明层渲染，不交给 H3 生成。`scripts/film_v2_overlay.py` 使用定制逐帧程序，导出 ProRes4444 Alpha，不使用旧静态 drawtext。
+- 字幕、片名和血色烟雾、墨迹扩散、故障等由独立可复现透明层渲染，不交给 H3 生成。`scripts/film_v2_ink.py` + `scripts/film_v2_ink.frag` 是当前 Ink V3 Hero 大字版主渲染器，独立输出 `overlay_ink_v3_hero.mov`：使用 GL fragment shader、2× 超采样逐字排版、关键词真实切换字体/异色/放大、大片名字级、墨迹生长与侵蚀、片边雾/擦痕/灰烬/指纹，导出独立 ProRes 4444 Alpha；不要覆盖 V2 旧 overlay 或旧成片。`scripts/film_v2_overlay.py` 仅用于既有版本与最终合成工具。设计和执行见 `docs/film-v2-ink-overlay.md`。
 - `scripts/film_v2_audio.py` 生成原创音乐和 SFX，并处理连续混音与响度。声学/画面质检未经实际检查时必须保持 pending，不能自动伪造通过。
 - 并行执行独立任务。人物关键帧、声音设计、透明层、代码测试可并行。真实帧桥段有源片依赖。当前单个云实例的付费任务串行，以免一个任务自动关机中断另一个任务。每任务自动关机，并有兜底关机。
 - 新版发布到独立新画布，保留 V1 画布与成片。导出交付视频、完整清单、质检报告、画布发布记录。

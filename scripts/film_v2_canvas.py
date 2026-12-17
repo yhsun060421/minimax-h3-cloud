@@ -17,7 +17,7 @@ CONNECTION = ROOT / "data/dazhi/data/connection.json"
 DEFAULT_STATE = FILM / "output/canvas-v2-state.json"
 EXPORT = FILM / "output/canvas-v2-export.json"
 BASE = os.environ.get("DAZHI_BASE_URL", "http://127.0.0.1:8191").rstrip("/")
-STAGE_CHOICES = ("keyframes", "audio", "clips", "final", "all")
+STAGE_CHOICES = ("keyframes", "audio", "clips", "final", "final-ink-v3", "final-ink-v3-hero", "all")
 
 
 def read_json(path: Path, default: Any = None) -> Any:
@@ -52,6 +52,16 @@ def candidates(stage: str) -> list[tuple[str, Path, str]]:
     if stage in ("final", "all"):
         p = FILM / "output/white-gloves-4k-v2-canvas.mp4"
         if p.is_file(): out.append(("final-4k", p, "final"))
+    if stage == "final-ink-v3":
+        p = FILM / "output/white-gloves-4k-v2-ink-v3-canvas.mp4"
+        if p.is_file(): out.append(("final-ink-v3-4k", p, "final-ink-v3"))
+        sheet = FILM / "output/ink-v3-cue-contact-sheet.jpg"
+        if sheet.is_file(): out.append(("ink-v3-cue-contact-sheet", sheet, "design-review"))
+    if stage == "final-ink-v3-hero":
+        p = FILM / "output/white-gloves-4k-v2-ink-v3-hero-canvas.mp4"
+        if p.is_file(): out.append(("final-ink-v3-hero-4k", p, "final-ink-v3-hero"))
+        sheet = FILM / "output/ink-v3-hero-cue-contact-sheet.jpg"
+        if sheet.is_file(): out.append(("ink-v3-hero-contact-sheet", sheet, "design-review"))
     # unique by resolved path
     seen=set(); unique=[]
     for row in out:
@@ -96,7 +106,7 @@ def main() -> int:
            "project_id":args.project_id or state.get("project_id", ""),
            "canvas_project_id":args.canvas_project_id or state.get("canvas_project_id", "")}
     selected=candidates(args.stage)
-    if not selected and args.stage in ("keyframes","clips","final"):
+    if not selected and args.stage in ("keyframes","clips","final","final-ink-v3", "final-ink-v3-hero"):
         print(f"No eligible {args.stage} media currently exists; nothing uploaded.")
     if args.dry_run:
         print(json.dumps({"stage":args.stage,"eligible":[{"name":n,"path":str(p),"sha256":sha(p)} for n,p,_ in selected],"owner":owner},ensure_ascii=False,indent=2))
@@ -104,8 +114,9 @@ def main() -> int:
     session=requests.Session(); session.headers.update({"Authorization":"Bearer "+token})
     if args.create_scope:
         if owner["scope_id"]: raise RuntimeError("scope already configured; refusing to create another")
-        intent="white-gloves-v2-canvas-"+hashlib.sha256(str(FILM).encode()).hexdigest()[:12]
-        r=session.post(f"{BASE}/api/creation/scopes",json={"intentId":intent,"title":"白手套 V2 新版画布"},timeout=20)
+        edition="ink-v3-hero" if args.stage == "final-ink-v3-hero" else "ink-v3" if args.stage in ("final-ink-v3", "final-ink-v3-hero") else "v2"
+        intent="white-gloves-"+edition+"-canvas-"+hashlib.sha256((str(FILM)+edition).encode()).hexdigest()[:12]
+        r=session.post(f"{BASE}/api/creation/scopes",json={"intentId":intent,"title":"白手套 V2 Ink V3 恐怖字效版" if edition == "ink-v3" else "白手套 V2 新版画布"},timeout=20)
         r.raise_for_status(); created=r.json().get("result",{})
         owner["scope_id"]=created.get("scopeId") or created.get("id") or ""
         if not owner["scope_id"]: raise RuntimeError("scope creation returned no scope id")
@@ -138,15 +149,16 @@ def main() -> int:
     state["project_id"]=owner["project_id"] or state.get("project_id","")
     state["canvas_project_id"]=owner["canvas_project_id"] or state.get("canvas_project_id","")
     state["updated_at"]=datetime.now(timezone.utc).isoformat()
-    note_path=FILM/"productionnote.md"
+    note_path=FILM/("productionnote-ink-v3-hero.md" if args.stage == "final-ink-v3-hero" else "productionnote-ink-v3.md" if args.stage == "final-ink-v3" else "productionnote.md")
     if note_path.is_file(): state["production_note"]=note_path.read_text(encoding="utf-8")
     state["assets"].sort(key=lambda a:(a.get("stage",""),a.get("name","")))
-    EXPORT.parent.mkdir(parents=True,exist_ok=True)
+    export_path = args.state.with_name("canvas-ink-v3-hero-export.json" if args.stage == "final-ink-v3-hero" else "canvas-ink-v3-export.json" if args.stage == "final-ink-v3" else "canvas-v2-export.json")
+    export_path.parent.mkdir(parents=True,exist_ok=True)
     args.state.parent.mkdir(parents=True,exist_ok=True)
     args.state.write_text(json.dumps(state,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
-    export={"format":"dazhi-canvas-media-import-v1","title":"白手套 V2 新版画布","owner":{k:v for k,v in state.items() if k in ("scope_id","project_id","canvas_project_id")},"generated_at":state["updated_at"],"nodes":make_nodes(state,owner),"assets":state["assets"],"note":"Import through the normal canvas UI. This file is not a direct browser-store mutation."}
-    EXPORT.write_text(json.dumps(export,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
-    print(f"Wrote {EXPORT.relative_to(ROOT)} with {len(export['nodes'])} nodes; no browser-local canvas data was modified.")
+    export={"format":"dazhi-canvas-media-import-v1","title":"白手套 V2 Ink V3 大字强化版" if args.stage == "final-ink-v3-hero" else "白手套 V2 Ink V3 恐怖字效版" if args.stage == "final-ink-v3" else "白手套 V2 新版画布","owner":{k:v for k,v in state.items() if k in ("scope_id","project_id","canvas_project_id")},"generated_at":state["updated_at"],"nodes":make_nodes(state,owner),"assets":state["assets"],"note":"Import through the normal canvas UI. This file is not a direct browser-store mutation."}
+    export_path.write_text(json.dumps(export,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+    print(f"Wrote {export_path} with {len(export['nodes'])} nodes; no browser-local canvas data was modified.")
     return 0
 
 if __name__=="__main__":

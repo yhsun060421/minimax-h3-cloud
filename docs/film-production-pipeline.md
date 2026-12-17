@@ -40,3 +40,19 @@ BGM 只用一条连续原创母带。配乐以确定性的 NumPy/SciPy 合成实
 透明层应有真实 Alpha、中文字体清晰、独立可重渲染。最终画面、声音与文字均以实测质检为准。OCR、听感、音色相似度等尚未检查时禁止伪造通过。
 
 GitHub 保持 Private。`config/hualong/`、云端凭证、data、state、logs、原始素材、授权书及应用资源不提交。网站在家用电脑运行，模型在优云运行。云端关机后网站与已发布作品仍可访问。
+
+## Ink V3 Hero：大字动态恐怖文字/光学元素重制
+
+- 视觉层为独立透明轨 `text/overlay/overlay_ink_v3_hero.mov`，程序入口 `scripts/film_v2_ink.py` / GLSL `scripts/film_v2_ink.frag`，ProRes 4444 Alpha；H3 底片和 V2 旧版成片只读保留。
+- 14 个 cue 按镜头单独校准：双倍栅格超采样、更大书法主文字、重点字真正切换另一款字体/加字级/换色，湿墨逐笔生长、边缘高光、侵蚀/碎裂，外围雾、颗粒灰烬、划痕和桥段脉冲。末尾《白手套》片名与副句分区。
+- 字库及 OFL 许可保存在 `assets/fonts/`。渲染依赖加入 `moderngl==5.13.0`。
+- 合成输出不得覆盖 `white-gloves-4k-v2.mp4`；V3 使用新名字 `white-gloves-4k-v2-ink-v3-hero.mp4` 及画布版 `white-gloves-4k-v2-ink-v3-hero-canvas.mp4`。
+- 发布时只走正常画布媒体 API，并用 `canvas-ink-v3-hero-state.json` 创建独立 scope；随后在网页工作台为新 scope 新建画布，用 UI 正常导入 `canvas-ink-v3-hero-export.json`，不写浏览器数据库。
+- cue/alpha 检查通过后仍需注明未自动完成的人工逐镜审片项目；不得把抽帧联系表等同于全片人工审核。
+
+
+### Hero 字版（2026-12-17）
+
+- 用户反馈上一版文字字号和字形强调不足；已将每字独立按常规/强调字形绘制，强调关键词切换另一字体、放大并区别颜色，片名整体增大。书法字先 2× 栅格绘制再高质量缩小；增加冷暖黑描边、字形撕裂/扰动与方向式墨迹显现。
+- 恢复 14 条剧本文案后重渲，生成独立 `overlay_ink_v3_hero.mov`、`white-gloves-4k-v2-ink-v3-hero.mp4`、`white-gloves-4k-v2-ink-v3-hero-canvas.mp4`，不覆盖上一版。
+- 新版画布采用独立 `canvas-ink-v3-hero-state.json` / `canvas-ink-v3-hero-export.json`。确认通过网页 UI 导入并能播放后才标为画布完成。

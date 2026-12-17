@@ -162,3 +162,7 @@ V2 4K 成片：`data/film-projects/white-gloves-v2/output/white-gloves-4k-v2.mp4
 - 本项目的付费生成任务禁止使用 `--keep-running`，每任务自动关机。
 - `config/` 下含密钥文件，请勿上传、提交或发送给他人。
 - 项目内所有命令通过 `scripts/env.ps1`（或 `scripts/env.sh`）设置环境变量，把配置/数据/状态重定向到本项目。
+
+## 白手套 V2：Ink V3 动态字效重制
+
+V2 底片与旧成片保留不动。新一版程序 GPU 透明字效采用书法字形、逐句关键词异字体/异色/放大、墨迹扩散/侵蚀、片边雾、擦痕、灰烬与桥段脉冲，并以新文件名合成，不覆盖旧版本。操作说明、字体许可和视觉参考见 [`docs/film-v2-ink-overlay.md`](docs/film-v2-ink-overlay.md)。
