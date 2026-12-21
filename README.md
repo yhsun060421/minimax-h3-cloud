@@ -6,7 +6,7 @@
 
 **从剧本到成片的一条龙 AI 影视生产 Agent 架构（通用、可复用、作品与架构分离）**
 
-[![Version](https://img.shields.io/badge/version-2.2-22D3EE?style=for-the-badge&labelColor=0B1324)](https://github.com/yhsun060421/minimax-h3-cloud/releases/tag/v2.2)
+[![Version](https://img.shields.io/badge/version-2.3-22D3EE?style=for-the-badge&labelColor=0B1324)](https://github.com/yhsun060421/minimax-h3-cloud/releases/tag/v2.3)
 [![Architecture](https://img.shields.io/badge/Architecture-General-818CF8?style=for-the-badge&labelColor=0B1324)](#-整体架构)
 [![Python](https://img.shields.io/badge/Python-3.12-3776AB?style=for-the-badge&logo=python&logoColor=white&labelColor=0B1324)](requirements-film-v2.txt)
 [![Node](https://img.shields.io/badge/Node.js-18%2B-339933?style=for-the-badge&logo=node.js&logoColor=white&labelColor=0B1324)](#-快速开始)
@@ -58,7 +58,7 @@
 | ☁️ **双视频后端** | MiniMax H3（优云智算，自动开关机）+ HappyWan official（火龙 API，720P 16:9） |
 | 🌉 **真实首尾帧桥段** | 相邻叙事段之间用真实尾帧→首帧 FL2VA 桥段，端点 SHA256 溯源 |
 | 🎙️ **统一配音** | 豆包语音合成 3.0，固定角色声线，情绪 Inline Tag + instructions，全部语音配字幕 |
-| 🎵 **原创配乐与 SFX** | 连续 BGM（真实 CC0 素材）+ 独立 SFX + 环境底噪，48kHz / -14 LUFS |
+| 🎵 **sound skill + 原创配乐与 SFX** | 内嵌 sound skill：**做音效先检索 Freesound CC0 真实素材**；连续 BGM + 独立 SFX + 环境底噪，48kHz / -14 LUFS |
 | ✒️ **Ink V3 Hero 透明字效** | GPU 着色器逐字动效、重点词异字体/异色/放大、墨迹侵蚀、片边雾/灰烬，ProRes 4444 Alpha |
 | 🎞️ **帧精确剪辑** | EDL 剪除/裁剪/xfade/acrossfade/慢放/黑场；双语字幕；片尾与 BGM 控制 |
 | ✅ **实测 QC** | 帧数/分辨率/响度/真峰值/字幕/音轨/重叠检查；人工听审与 OCR 等保持 `pending` |
@@ -227,7 +227,7 @@ Agent 会按 [`docs/agent-playbook.md`](docs/agent-playbook.md) 分阶段执行�
 | 提示词重写 | `scripts/h3_prompt.py`、`scripts/h3-prompt.ps1/.sh` | build / rewrite / check / guides / profiles |
 | 核心调度 | `scripts/film_v2_core.py` | validate / keyframes / shots / boundaries / bridges / assemble-picture / qc |
 | 关键帧/资产 | `scripts/hualong_image.py` | 火龙 GPT-Image-2.6 4K 图像 |
-| 配乐与音效 | `scripts/film_v2_audio.py` | 原创 BGM / SFX / 环境底噪、混音 loudnorm |
+| 配乐与音效 | `scripts/film_v2_audio.py`、`scripts/sound_skill.py`、`.claude/skills/sound/` | **先用 sound skill 检索/下载 Freesound CC0 素材**；原创 BGM / SFX / 环境底噪、混音 loudnorm |
 | 透明字效 | `scripts/film_v2_ink.py` + `film_v2_ink.frag` | Ink V3 Hero ProRes 4444 Alpha |
 | 合成 | `scripts/film_v2_overlay.py` | 基础画面 + 透明层 + 混音（不含画布版） |
 | 质检 | `scripts/film_v2_qc.py` | 结构/媒体/响度/字幕检查 |
@@ -242,6 +242,25 @@ Agent 会按 [`docs/agent-playbook.md`](docs/agent-playbook.md) 分阶段执行�
 ```
 
 ---
+
+## 🔊 sound skill（音效优先工作流）
+
+仓库已内嵌 **sound skill**：`.claude/skills/sound/`（Freesound 搜索/下载），统一入口 `scripts/sound_skill.py`。
+
+**规则：任何项目在制作音效/BGM 素材时，必须先用 sound skill 搜索并优先下载 CC0 真实素材，再进入混音；禁止跳过 skill 直接程序化合成音效（除非 sound skill 无合适素材或用户明确要求）。**
+
+```powershell
+# 搜索 CC0 真实音效（显示下载量/评分/许可/试听链接）
+.venv\Scripts\python.exe scripts\sound_skill.py freesound "soft whoosh" --license cc0 --urls -n 5
+
+# 按 fs:ID 下载到作品音频目录
+.venv\Scripts\python.exe scripts\sound_skill.py get 作品1/项目数据/<work-id>/audio/freesound fs:<id1> fs:<id2>
+reesound fs:<id1> fs:<id2>
+```
+
+- 缓存固定在项目内 `data/sound-skill/cache/`（gitignored）。
+- 每条素材记录来源、作者、许可到 `audio/freesound/attribution.json`；非 CC0 素材需按许可署名。
+- 详细用法见 [`docs/agent-playbook.md`](docs/agent-playbook.md) 与 `docs/skills-internalized.md`。
 
 ## 📦 作品目录约定
 
@@ -281,6 +300,7 @@ minimax-h3/
 ├── LICENSE                         # MIT License
 ├── requirements-film-v2.txt        # Python 依赖
 ├── .gitignore
+├── .claude/skills/sound/           # 内嵌 sound skill（Freesound 音效搜索/下载）
 ├── assets/fonts/                   # Ink V3 Hero 字体与许可
 ├── config/
 │   ├── README.md                   # API Key 填写位置说明（不含密钥）
@@ -335,12 +355,13 @@ minimax-h3/
 - MiniMax H3 Cloud 插件（上游仓库，只读随附）
 - [vibe-motion/sound](https://github.com/vibe-motion/sound) 与 Freesound CC0 素材作者
 - Ink V3 Hero 字体：Ma Shan Zheng、Zhi Mang Xing（OFL，见 `assets/fonts/`）
+- [vibe-motion/sound](https://github.com/vibe-motion/sound)（已内嵌于 `.claude/skills/sound/`，经 `scripts/sound_skill.py` 调用）
 - 文娱岛 AI 影视 Skills（已内化；原始备份在 `local-backup/`，不随仓库分发）
 
 <div align="center">
 
 **⭐ 如果这个架构对你有帮助，欢迎 Star 支持持续迭代**
 
-<sub>v2.2 · General Video Agent Architecture · MIT License · Built for Claude Code & General Agents</sub>
+<sub>v2.3 · General Video Agent Architecture · MIT License · Built for Claude Code & General Agents</sub>
 
 </div>

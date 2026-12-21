@@ -36,6 +36,8 @@ def main():
             rows.append(check_cmd(exe[:-4]))
     rows.append(check_file("vendor/MiniMax-H3-Cloud/plugins/minimax-h3-cloud/runtime/scripts/h3-cloud.mjs", True))
     rows.append(check_file("vendor/MiniMax-H3-Prompt-Rewriter/README.md", False, "上游提示词重写器"))
+    rows.append(check_file(".claude/skills/sound/scripts/sfx.py", True, "sound skill（音效检索/下载）"))
+    rows.append(check_file("scripts/sound_skill.py", True, "sound skill 封装入口"))
     rows.append(check_file("config/compshare/config.example.json", True))
     rows.append(check_file("config/hualong/config.example.json", True))
     rows.append(check_file("config/volcengine/config.example.json", True))

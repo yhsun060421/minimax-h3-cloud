@@ -1,4 +1,4 @@
-# MiniMax H3 Video Agent · 通用架构系统提示词（v2.2）
+# MiniMax H3 Video Agent · 通用架构系统提示词（v2.3）
 
 本文件对本仓库内每一步操作生效。所有 Agent（Claude Code、通用代码 Agent）必须遵循。
 本仓库是**通用影视生产架构**；具体影片（作品）放在独立子文件夹 `作品N/` 中，不属于架构本体。
@@ -28,6 +28,8 @@
 | `vendor/MiniMax-H3-Cloud/` | MiniMax H3 云端插件（只读上游） | 提交 |
 | `vendor/MiniMax-H3-Prompt-Rewriter/` | H3 提示词重写器（MIT，只读上游） | 提交 |
 | `assets/fonts/` | Ink V3 Hero 字体与许可 | 提交 |
+| `.claude/skills/sound/` | 内嵌 sound skill（Freesound 音效搜索/下载） | 提交 |
+| `scripts/sound_skill.py` | sound skill 通用封装（默认 CC0，项目内缓存） | 提交 |
 | `config/` | 配置模板与 `config/README.md`；真实密钥文件 gitignored | 模板提交 |
 | `tools/ffmpeg/bin/` | 本地 ffmpeg/ffprobe（约 210MB） | gitignored |
 | `作品N/` | 具体作品（素材/项目数据/文档）；如 `作品1/`（作品脚本已删除） | gitignored |
@@ -70,7 +72,7 @@
 5. **制作特效、声音、字幕与合成**（通用工具在 `scripts/`；作品专属步骤由作品脚本实现）：
    - 剪辑/转场/裁剪：按 EDL 帧精确处理
    - 配音：豆包语音 3.0（固定角色声线 + 情绪 Inline Tag / instructions）
-   - 配乐/SFX：Freesound CC0 真实素材；`scripts/film_v2_audio.py` 或作品脚本混音（48kHz stereo，-14 LUFS / ≤ -1 dBTP）
+   - 配乐/SFX：**制作音效时必须先用 sound skill**（`scripts/sound_skill.py`，见 `docs/agent-playbook.md`）从 Freesound 搜索/下载 CC0 真实素材并记录 attribution；`scripts/film_v2_audio.py` 或作品脚本再混音（48kHz stereo，-14 LUFS / ≤ -1 dBTP）
    - 透明字效：Ink V3 Hero（`scripts/film_v2_ink.py` + `film_v2_ink.frag`，ProRes 4444 Alpha）
    - 字幕：按需使用透明字效或参考风格双语字幕
    - 最终合成：`scripts/film_v2_overlay.py compose`（基础画面 + 透明层 + 混音；不生成画布版）
@@ -91,7 +93,7 @@
    - 画幅、色调、时长、节奏等按用户要求全局统一。
 5. **节奏与提示词重写**：用户要求压缩/改节奏时，逐镜重写动作节拍与交接描述（末 0.3s 前稳定），不只改时长数字。
 6. **配音工程**：固定角色声线（同一角色同一 TTS 音色）；豆包 3.0 使用情绪 Inline Tag + instructions；按镜头时间窗合成；全部语音必须有字幕；旁白音量按**最终混音中的原声电平**校准，不按未混音 stem。
-7. **配乐/音效**：一条连续 BGM，避免短循环重复节拍；按剧情分段变化；优先 Freesound CC0 真实素材；独立 SFX/ambient 分轨；低频音效需低通 + 长衰减 + 适度增益并做峰值限幅。
+7. **配乐/音效**：一条连续 BGM，避免短循环重复节拍；按剧情分段变化；**制作音效前必须先使用 sound skill（`scripts/sound_skill.py`）在 Freesound 搜索并优先下载 CC0 真实素材**，记录 `attribution.json`；只有 sound skill 无合适素材或用户明确要求时才允许程序化合成；独立 SFX/ambient 分轨；低频音效需低通 + 长衰减 + 适度增益并做峰值限幅。
 8. **字幕与透明层**：大字/重点词/片名用 Ink V3 Hero；参考风格字幕按字体度量校准（字体、字号、字距、阴影、位置）；字幕必须与画面剧情一致，**不一致宁可不加**；所有语音有字幕。
 9. **剪辑修复用 EDL**：用户按时间码报 bug 时，用确定性 EDL 剪除/裁剪/xfade/acrossfade/慢放/黑场覆盖；保持帧精确与音频同步；每次修改重新合成、重做字幕/QC。
 10. **QC 诚实**：自动检查 PASS 与人工听审/OCR/场景/声纹/桥段语义 pending 分开；总体 `INCOMPLETE` 不得写成通过；声纹/音频参考未实现不得声称支持。

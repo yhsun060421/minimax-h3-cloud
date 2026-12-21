@@ -33,7 +33,7 @@ Agent 接收到自然语言后，按下面 6 个阶段执行；通用约束见 `
 3. `h3-prompt-writing`：为每个镜头写 MiniMax H3 官方结构化提示词。
 4. 导演/摄影规则：检查节奏、轴线、连续性、情绪递进与主观视角规则。
 5. `neoimage-prompt-engine`：生成关键帧/资产图提示词，绑定人物身份与场景参考。
-6. sound skill 工作流：从 Freesound 获取 CC0 真实音效/配乐素材（方法已内化；外部技能包已备份，不在仓库内运行）。
+6. **sound skill（已内嵌，`.claude/skills/sound/`）**：制作音效前必须先用 `scripts/sound_skill.py` 在 Freesound 搜索/下载 CC0 真实素材（见下方 sound skill 章节）。
 
 产物：结构化 `project.json`（schema_version=2）与镜头/桥段/文字/音效/对白时间表。
 
@@ -92,6 +92,27 @@ python -m venv .venv
 - 已成功产物用 `--resume`/manifest 复用，不重复提交付费任务；
 - 用户明确要求常开实例时才可 `--keep-running`。
 
+### 4.3 sound skill：制作音效前必须先执行
+
+仓库内嵌 sound skill（`.claude/skills/sound/`），通用入口 `scripts/sound_skill.py`（默认 `--license cc0`，缓存固定在项目内 `data/sound-skill/cache/`）。
+
+**强制流程**：任何转场/动作/环境/拟音/低频冲击等音效，先在 sound skill 中用英文关键词检索，比较下载量、评分人数、上传者描述、时长与许可，优先选 CC0；下载后记录来源到 `audio/freesound/attribution.json`，再进入混音。只有 skill 无合适素材或用户明确要求时才允许程序化合成。
+
+```powershell
+# 1) 搜索候选（显示下载量/评分/许可/试听链接）
+.venv\Scripts\python.exe scripts\sound_skill.py freesound "heavy dull thud" --license cc0 --urls -n 8
+.venv\Scripts\python.exe scripts\sound_skill.py freesound "rain ambience" --license cc0 -n 5
+.venv\Scripts\python.exe scripts\sound_skill.py freesound "whoosh transition" --license cc0 -n 5
+
+# 2) 将 fs:<id> 一次传入下载到作品音频目录
+.venv\Scripts\python.exe scripts\sound_skill.py get 作品1/项目数据/<work-id>/audio/freesound fs:<id1> fs:<id2>
+reesound fs:<id1> fs:<id2>
+```
+
+- 网络需要代理时设置 `HTTP_PROXY` / `HTTPS_PROXY`（脚本使用终端代理）。
+- 用 ffmpeg 实测时长、能量位置与低频占比后再选用；不要只看下载量。
+- 非 CC0（BY 等）素材按条目要求署名；BY-NC 不用于商业用途。
+
 ## 5. 制作特效、声音、字幕与合成
 
 | 阶段 | 通用脚本（根 `scripts/`） | 说明 |
@@ -99,7 +120,7 @@ python -m venv .venv
 | 环境自检 | `doctor.py` | 检查 Node/FFmpeg/依赖/配置模板（不打印密钥） |
 | 关键帧/资产图 | `hualong_image.py` | 火龙 API，GPT-Image-2.6；4K 显式 `4096x2304` |
 | 规划/剪辑/配音 | 作品专属脚本（由 Agent 按作品需求编写/执行） | 每个作品的镜头表、EDL、TTS、混音与字幕逻辑属于作品档案 |
-| 配乐/SFX | `film_v2_audio.py` 或作品脚本 | 连续原创 BGM + SFX + 环境；-14 LUFS / ≤ -1 dBTP |
+| 配乐/SFX | **`sound_skill.py` + `.claude/skills/sound/`**；`film_v2_audio.py` 或作品脚本混音 | **先用 sound skill 检索/下载 Freesound CC0 真实素材**，再制作连续 BGM + SFX + 环境；-14 LUFS / ≤ -1 dBTP |
 | 透明字效 | `film_v2_ink.py` + `film_v2_ink.frag` | Ink V3 Hero，ProRes 4444 Alpha，逐字动效/墨迹/片名 |
 | 最终合成 | `film_v2_overlay.py compose` | 基础画面 + 透明层 + 混音；不生成画布版 |
 | 质检 | `film_v2_qc.py` 或作品 QC 脚本 | 自动结构/媒体/响度/字幕检查；人工项保持 pending |
@@ -121,7 +142,8 @@ python -m venv .venv
 
 | 路径 | 内容 |
 |---|---|
-| `scripts/` | 通用视频流水线脚本（无网页/画布、无作品专属脚本） |
+| `scripts/` | 通用视频流水线脚本（含 `sound_skill.py`；无网页/画布、无作品专属脚本） |
+| `.claude/skills/sound/` | 内嵌 sound skill（Freesound 音效搜索/下载） |
 | `docs/` | 通用架构、Skill 内化、提示词重写器、补丁 |
 | `vendor/MiniMax-H3-Cloud/` | MiniMax H3 云端插件（只读上游） |
 | `vendor/MiniMax-H3-Prompt-Rewriter/` | H3 提示词重写器（只读上游） |

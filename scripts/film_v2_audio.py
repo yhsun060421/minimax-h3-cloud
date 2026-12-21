@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""Deterministic, original offline score and audio post for White Gloves V2.
+"""Deterministic offline score and audio post for generic video projects.
+
+制作音效前必须先用 sound skill（`scripts/sound_skill.py` + `.claude/skills/sound/`）
+在 Freesound 检索/下载 CC0 真实素材；本脚本用于原创 BGM、合成兜底与混音。
 
 No network/model calls. Score seed and synthesis recipe are recorded in beat_map.json.
 """

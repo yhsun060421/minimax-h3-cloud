@@ -1,6 +1,6 @@
 # AGENTS.md · 通用 Agent 入口
 
-本仓库是**通用影视生产架构**（v2.2，MIT License，公开开源）：只负责通过自然语言把剧本/提示词变成成片；不包含网页、画布、Tailscale 或大智平台运行代码。具体作品放在独立子文件夹 `作品N/`（本地，gitignored），不属于架构本体。
+本仓库是**通用影视生产架构**（v2.3，MIT License，公开开源）：只负责通过自然语言把剧本/提示词变成成片；不包含网页、画布、Tailscale 或大智平台运行代码。具体作品放在独立子文件夹 `作品N/`（本地，gitignored），不属于架构本体。
 
 ## 给 Agent 的启动指令
 
@@ -13,6 +13,7 @@
 6. 付费云任务默认自动关机；不重复提交已有成功产物；不覆盖旧版成片。
 7. QC 必须诚实：自动 PASS 与人工 `pending` 分开写；未人工检查的总体状态写 `INCOMPLETE`。
 8. 不在架构文档/通用脚本中写某个具体作品的专属提示词、人物/台词/时间码；作品专属内容放 `作品N/`。
+9. **做音效前必须先调用 sound skill**：`python scripts/sound_skill.py freesound "<English query>" --license cc0 --urls` 搜索候选，再用 `get` 下载；记录来源/许可（CC0 优先），禁止跳过 skill 直接自造音效。
 
 ## 自然语言示例
 
@@ -22,7 +23,7 @@
 输出 <画幅>、<帧率>、<时长>。
 先做 Skill 分析出镜头表 → h3_prompt.py 构建并校验 H3 官方提示词 →
 HappyWan official 或 MiniMax H3 生成镜头 + 真实首尾帧桥段 →
-豆包 3.0 统一配音 + Freesound CC0 配乐/SFX + Ink V3 Hero 字幕/片名 →
+豆包 3.0 统一配音 + **先用 sound skill 检索/下载 Freesound CC0 配乐/SFX** + Ink V3 Hero 字幕/片名 →
 合成、QC、输出 manifest 与成片到作品目录（如 作品1/项目数据/<work-id>/output/）。
 ```
 

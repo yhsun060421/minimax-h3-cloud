@@ -124,7 +124,7 @@
     <text x="1320" y="368" class="mono" font-size="12">声音 · 字幕 · EDL · QC</text>
     <text x="1320" y="404" class="b" font-size="14">· 情绪 TTS 与音色统一</text>
     <text x="1320" y="428" class="b" font-size="14">· 全语音字幕 + 字体匹配</text>
-    <text x="1320" y="452" class="b" font-size="14">· 真实素材 BGM / SFX</text>
+    <text x="1320" y="452" class="b" font-size="14">· sound skill 真实 BGM / SFX</text>
     <text x="1320" y="476" class="b" font-size="14">· EDL 帧精确修复</text>
     <text x="1320" y="500" class="b" font-size="14">· 一致性筛选 / 音量校准</text>
     <text x="1320" y="524" class="b" font-size="14">· 片尾与 BGM 精确控制</text>
@@ -152,7 +152,7 @@
     <rect x="64" y="944" width="350" height="86" rx="14" fill="#0C1628" stroke="#F59E0B" stroke-opacity="0.3"/>
     <text x="84" y="976" class="h" font-size="16">05 · 情绪配音与字幕全覆盖</text><text x="84" y="1002" class="b" font-size="13">固定角色声线 · Inline Tag · 全部语音有字幕</text>
     <rect x="432" y="944" width="350" height="86" rx="14" fill="#0C1628" stroke="#34D399" stroke-opacity="0.3"/>
-    <text x="452" y="976" class="h" font-size="16">06 · 真实音效与连续 BGM</text><text x="452" y="1002" class="b" font-size="13">Freesound CC0 · 避免重复节拍 · 分轨混音</text>
+    <text x="452" y="976" class="h" font-size="16">06 · 真实音效与连续 BGM</text><text x="452" y="1002" class="b" font-size="13">先用 sound skill 搜 CC0 · 避免重复节拍 · 分轨混音</text>
     <rect x="800" y="944" width="350" height="86" rx="14" fill="#0C1628" stroke="#F472B6" stroke-opacity="0.3"/>
     <text x="820" y="976" class="h" font-size="16">07 · EDL 帧精确修复</text><text x="820" y="1002" class="b" font-size="13">剪除 / 裁剪 / xfade / 慢放 / 黑场，重跑 QC</text>
     <rect x="1168" y="944" width="368" height="86" rx="14" fill="#0C1628" stroke="#94A3B8" stroke-opacity="0.35"/>
