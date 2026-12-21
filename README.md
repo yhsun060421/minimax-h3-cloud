@@ -6,12 +6,13 @@
 
 **从剧本到成片的一条龙 AI 影视生产 Agent 架构（通用、可复用、作品与架构分离）**
 
-[![Version](https://img.shields.io/badge/version-2.1-22D3EE?style=for-the-badge&labelColor=0B1324)](https://github.com/yhsun060421/minimax-h3-cloud/releases/tag/v2.1)
+[![Version](https://img.shields.io/badge/version-2.2-22D3EE?style=for-the-badge&labelColor=0B1324)](https://github.com/yhsun060421/minimax-h3-cloud/releases/tag/v2.2)
 [![Architecture](https://img.shields.io/badge/Architecture-General-818CF8?style=for-the-badge&labelColor=0B1324)](#-整体架构)
 [![Python](https://img.shields.io/badge/Python-3.12-3776AB?style=for-the-badge&logo=python&logoColor=white&labelColor=0B1324)](requirements-film-v2.txt)
 [![Node](https://img.shields.io/badge/Node.js-18%2B-339933?style=for-the-badge&logo=node.js&logoColor=white&labelColor=0B1324)](#-快速开始)
 [![FFmpeg](https://img.shields.io/badge/FFmpeg-required-007808?style=for-the-badge&logo=ffmpeg&logoColor=white&labelColor=0B1324)](#-快速开始)
-[![Repo](https://img.shields.io/badge/GitHub-Private-111827?style=for-the-badge&logo=github&labelColor=0B1324)](https://github.com/yhsun060421/minimax-h3-cloud)
+[![Repo](https://img.shields.io/badge/GitHub-Public-22C55E?style=for-the-badge&logo=github&labelColor=0B1324)](https://github.com/yhsun060421/minimax-h3-cloud)
+[![License](https://img.shields.io/badge/License-MIT-F59E0B?style=for-the-badge&labelColor=0B1324)](LICENSE)
 
 **自然语言驱动** · **Skill 内化** · **H3 官方提示词** · **云端生成** · **三轨后期** · **实测 QC**
 
@@ -231,7 +232,7 @@ Agent 会按 [`docs/agent-playbook.md`](docs/agent-playbook.md) 分阶段执行�
 | 合成 | `scripts/film_v2_overlay.py` | 基础画面 + 透明层 + 混音（不含画布版） |
 | 质检 | `scripts/film_v2_qc.py` | 结构/媒体/响度/字幕检查 |
 
-> 具体作品的生产脚本（规划、配音、剪辑、片尾等）放在对应作品目录（如 `作品1/脚本/`），不进入通用架构 `scripts/`。
+> 具体作品的生产脚本、素材与成片属于作品档案，放在本地作品目录中，不进入通用架构 `scripts/`。
 
 ```powershell
 # 常用命令（示例）
@@ -277,6 +278,7 @@ minimax-h3/
 ├── README.md                       # 本文件（通用架构总览）
 ├── CLAUDE.md                       # 系统提示词：通用规则与内化优化路径
 ├── AGENTS.md                       # 通用 Agent 入口（Claude Code / 其他代码 Agent）
+├── LICENSE                         # MIT License
 ├── requirements-film-v2.txt        # Python 依赖
 ├── .gitignore
 ├── assets/fonts/                   # Ink V3 Hero 字体与许可
@@ -303,7 +305,7 @@ minimax-h3/
 ├── vendor/
 │   ├── MiniMax-H3-Cloud/           # 云端生成插件（只读上游）
 │   └── MiniMax-H3-Prompt-Rewriter/ # H3 提示词重写器（MIT，只读上游）
-├── 作品1/                          # 第一个作品（本地，gitignored）
+├── 作品1/                          # 第一个作品（本地，gitignored；不含脚本）
 ├── local-backup/                   # 本地软件/授权/技能备份（gitignored）
 ├── data/ state/ logs/ outputs/ tmp/ # 运行时目录（gitignored）
 ```
@@ -316,7 +318,7 @@ minimax-h3/
 - **不提交作品与生成媒体**：`作品*/`、`data/`、`state/`、`logs/`、`outputs/`、`tmp/` 均 gitignored。
 - **不提交授权/安装包**：软件安装包、授权书、技能备份、`vendor/DazhiApp` 均移入 `local-backup/` 并 gitignore。
 - **云端费用纪律**：付费前查库存/价格/余额；默认任务结束自动关机；禁止无故 `--keep-running`；已有成功产物不重复提交。
-- **私有仓库**：GitHub 仓库保持 Private。
+- **开源许可**：本项目采用 MIT License；GitHub 仓库公开（Public）。
 
 ---
 
@@ -339,6 +341,6 @@ minimax-h3/
 
 **⭐ 如果这个架构对你有帮助，欢迎 Star 支持持续迭代**
 
-<sub>v2.1 · General Video Agent Architecture · Built for Claude Code & General Agents</sub>
+<sub>v2.2 · General Video Agent Architecture · MIT License · Built for Claude Code & General Agents</sub>
 
 </div>

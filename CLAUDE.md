@@ -1,4 +1,4 @@
-# MiniMax H3 Video Agent · 通用架构系统提示词（v2.1）
+# MiniMax H3 Video Agent · 通用架构系统提示词（v2.2）
 
 本文件对本仓库内每一步操作生效。所有 Agent（Claude Code、通用代码 Agent）必须遵循。
 本仓库是**通用影视生产架构**；具体影片（作品）放在独立子文件夹 `作品N/` 中，不属于架构本体。
@@ -11,7 +11,7 @@
 - **不要接入网页、画布、Tailscale、大智创作平台或任何前端服务**；这些功能已删除。大智安装包/授权书/文娱岛 Skills 备份在 `local-backup/`（gitignored），不得恢复进仓库运行链路。
 - 通用 Agent（Claude Code 等）通过**自然语言**驱动本仓库；用户给剧本/参考图/自然语言要求即可，Agent 按 `docs/agent-playbook.md` 分阶段执行。
 - 使用本地/通用 Agent 编排；**不使用 Codex**，不安装/调用 Codex CLI / 插件。
-- 仓库保持 **Private**（`yhsun060421/minimax-h3-cloud`）。
+- 仓库为开源公开仓库（Public，MIT License；`yhsun060421/minimax-h3-cloud`）；提交前仍必须确保无任何真实 API Key/Secret。
 
 ## 1. 目录规划（全部在项目内）
 
@@ -30,7 +30,7 @@
 | `assets/fonts/` | Ink V3 Hero 字体与许可 | 提交 |
 | `config/` | 配置模板与 `config/README.md`；真实密钥文件 gitignored | 模板提交 |
 | `tools/ffmpeg/bin/` | 本地 ffmpeg/ffprobe（约 210MB） | gitignored |
-| `作品N/` | 具体作品（素材/项目数据/文档/专属脚本）；如 `作品1/` | gitignored |
+| `作品N/` | 具体作品（素材/项目数据/文档）；如 `作品1/`（作品脚本已删除） | gitignored |
 | `data/` | 通用运行时/项目数据（默认 `data/film-projects/<work-id>/`） | gitignored |
 | `local-backup/` | 软件安装包、授权书、Skills、`vendor/DazhiApp` 备份 | gitignored |
 | `state/ logs/ outputs/ tmp/` | 运行时目录 | gitignored |
@@ -99,8 +99,8 @@
 
 ## 6. 作品目录约定
 
-- 新作品建议建 `作品N/`（本地，gitignored），内含 `素材/`、`项目数据/`、`文档/`、`脚本/`、`README.md`。
-- 作品专属提示词、人物设定、台词、时间码修复记录、专属规划/剪辑/配音脚本放作品目录；通用架构只保留可复用工具与通用规则。
+- 新作品建议建 `作品N/`（本地，gitignored），内含 `素材/`、`项目数据/`、`文档/`、`README.md`。
+- 作品专属提示词、人物设定、台词、时间码修复记录放作品目录；通用架构只保留可复用工具与通用规则。
 - 当前本地示例作品为 `作品1/`（第一个作品，使用通用架构制作；不随仓库提交）。
 
 ## 7. 测试与自检

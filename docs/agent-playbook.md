@@ -75,7 +75,7 @@ python -m venv .venv
 ### 4.2 两种视频后端
 
 - **MiniMax H3 云端（优云智算）**：`scripts/h3.ps1` / `scripts/h3.sh` / `vendor/MiniMax-H3-Cloud/.../h3-cloud.mjs`；默认任务结束自动关机，禁止无故 `--keep-running`。
-- **HappyWan official（火龙 API）**：通过 `scripts/hualong_image.py` / 作品生成脚本调用（720P 16:9；作品脚本示例见 `作品1/脚本/`）。
+- **HappyWan official（火龙 API）**：通过 `scripts/hualong_image.py` 或作品自己的生成脚本调用（720P 16:9）。
 
 ```powershell
 # MiniMax H3 通用核心流水线
@@ -98,7 +98,7 @@ python -m venv .venv
 |---|---|---|
 | 环境自检 | `doctor.py` | 检查 Node/FFmpeg/依赖/配置模板（不打印密钥） |
 | 关键帧/资产图 | `hualong_image.py` | 火龙 API，GPT-Image-2.6；4K 显式 `4096x2304` |
-| 规划/剪辑/配音 | 作品专属脚本（如 `作品1/脚本/`） | 每个作品的镜头表、EDL、TTS、混音与字幕逻辑放在作品目录 |
+| 规划/剪辑/配音 | 作品专属脚本（由 Agent 按作品需求编写/执行） | 每个作品的镜头表、EDL、TTS、混音与字幕逻辑属于作品档案 |
 | 配乐/SFX | `film_v2_audio.py` 或作品脚本 | 连续原创 BGM + SFX + 环境；-14 LUFS / ≤ -1 dBTP |
 | 透明字效 | `film_v2_ink.py` + `film_v2_ink.frag` | Ink V3 Hero，ProRes 4444 Alpha，逐字动效/墨迹/片名 |
 | 最终合成 | `film_v2_overlay.py compose` | 基础画面 + 透明层 + 混音；不生成画布版 |
@@ -128,5 +128,5 @@ python -m venv .venv
 | `config/` | 配置模板与密钥填写说明（真实密钥 gitignored） |
 | `assets/fonts/` | Ink V3 Hero 字体与许可 |
 | `tools/ffmpeg/bin/` | 本地 ffmpeg/ffprobe（gitignored，按需安装） |
-| `作品N/` | 具体作品（素材/项目数据/文档/专属脚本，gitignored）；如 `作品1/` |
+| `作品N/` | 具体作品（素材/项目数据/文档，gitignored）；如 `作品1/` |
 | `local-backup/` | 软件安装包/授权书/技能备份（gitignored） |

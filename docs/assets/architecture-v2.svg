@@ -48,7 +48,7 @@
 
   <rect x="64" y="46" width="232" height="34" rx="17" fill="#0F2137" stroke="#22D3EE" stroke-opacity="0.45"/>
   <circle cx="86" cy="63" r="5" fill="#34D399"/>
-  <text x="102" y="68" class="small" font-size="14">VIDEO AGENT PIPELINE · v2.1</text>
+  <text x="102" y="68" class="small" font-size="14">VIDEO AGENT PIPELINE · v2.2</text>
 
   <text x="64" y="140" class="title" font-size="46">剧本 → 成片 · 一条龙视频 Agent 架构</text>
   <text x="64" y="178" class="sub" font-size="19">从自然语言需求到可交付成片：Skill 分析 · H3 提示词 · 云端生成 · 声音与透明字效 · 实测 QC</text>
