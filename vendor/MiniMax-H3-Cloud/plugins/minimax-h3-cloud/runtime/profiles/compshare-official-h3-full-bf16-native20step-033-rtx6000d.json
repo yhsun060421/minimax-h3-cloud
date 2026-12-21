@@ -1,0 +1,30 @@
+{
+  "id": "compshare-official-h3-full-bf16-native20step-033-rtx6000d",
+  "label": "优云 ComfyUI 0.33.0 + MiniMax H3 满血 BF16 原生 20-step（96GB 级）",
+  "purpose": "full-bf16-native-20step-certification",
+  "engine": "comfyui",
+  "softwareName": "ComfyUI",
+  "workflow": "workflows/official-h3-fl2va-native-20step-bf16-api.json",
+  "workflows": {
+    "text-to-video": "workflows/official-h3-fl2va-native-20step-bf16-api.json",
+    "first-frame-to-video": "workflows/official-h3-fl2va-native-20step-bf16-api.json",
+    "last-frame-to-video": "workflows/official-h3-fl2va-native-20step-bf16-api.json",
+    "first-last-frame-to-video": "workflows/official-h3-fl2va-native-20step-bf16-api.json",
+    "reference-image-to-video": "workflows/official-h3-reference-image-native-20step-api.json"
+  },
+  "transport": {
+    "type": "ssh-tunnel",
+    "remoteHost": "127.0.0.1",
+    "remotePort": 8188
+  },
+  "expectedImage": {
+    "id": "compshareImage-1u5sggbztpy6",
+    "type": "App"
+  },
+  "minimumSystemMemoryMb": 122880,
+  "allowedPresets": [
+    "preview",
+    "balanced",
+    "short_hq"
+  ]
+}

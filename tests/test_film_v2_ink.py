@@ -6,6 +6,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'scripts'))
 import film_v2_ink as ink
 
+@unittest.skipUnless((ROOT/'data/film-projects/white-gloves-v2/project.json').exists(), 'V1-V4 本地数据已删除')
 class InkPlateTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

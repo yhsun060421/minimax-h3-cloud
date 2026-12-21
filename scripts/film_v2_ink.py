@@ -27,12 +27,15 @@ ART = {
 }
 
 def make_plate(cue, w, h):
-    font_id, x, y, size, tracking, look = ART[cue['id']]
+    art = cue.get('art')
+    if not (isinstance(art, (list, tuple)) and len(art) == 6):
+        art = ART[cue['id']]
+    font_id, x, y, size, tracking, look = art
     # Rasterize at double resolution; preserve the 4K canvas safe margin.
     w, h = 2*w, 2*h
     em = round(h * size * (1.23 if cue['id'] in ('t13','t14') else 1.13))
     text = cue['text']
-    emphasis = EMPHASIS.get(cue['id'], '')
+    emphasis = cue.get('emphasis') if isinstance(cue.get('emphasis'), str) else EMPHASIS.get(cue['id'], '')
     weights = [.57 if c in '，。？！' else (1.22 if c in emphasis else 1) for c in text]
     width = round(em * (sum(weights) + tracking*(len(text)-1)))
     if width + em > w*.90:
@@ -159,7 +162,7 @@ def render(args):
     tmp.replace(out)
     manifest = dict(schema='ink-v3-hero', width=w,height=h,fps=fps,start_frame=start,frame_count=end-start,
                     cues=len(renderer.cues),overlay_sha256=sha256_file(out),
-                    dependencies={f.name:sha256_file(f) for f in [pf, Path(__file__), SHADER, *FONTS,root/'text/text_cues.json',root/'output/base_picture.mp4',root/'audio/mix.wav']})
+                    dependencies={f.name:sha256_file(f) for f in [pf, Path(__file__), SHADER, *FONTS,root/'text/text_cues.json',root/'output/base_picture.mp4',root/'audio/mix.wav'] if f.exists()})
     out.with_suffix('.mov.manifest.json').write_text(json.dumps(manifest,indent=2),encoding='utf8')
     print('rendered',out,flush=True)
 

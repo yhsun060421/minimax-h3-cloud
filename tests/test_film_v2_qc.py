@@ -6,6 +6,7 @@ import film_v2_qc as qc
 ROOT=Path(__file__).resolve().parents[1]
 
 class FilmV2QCTests(unittest.TestCase):
+ @unittest.skipUnless((ROOT/'data/film-projects/white-gloves-v2/project.json').exists(), 'V1-V4 本地数据已删除')
  def test_project_path_is_v2_project(self):
   p=qc.project_path('white-gloves-v2')
   self.assertEqual(p.name,'project.json');self.assertEqual(p.parent.name,'white-gloves-v2')

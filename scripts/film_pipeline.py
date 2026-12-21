@@ -15,6 +15,7 @@ import json
 import os
 import subprocess
 import sys
+import shutil
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
@@ -25,8 +26,9 @@ from hualong_image import generate_image, load_cfg  # noqa: E402
 
 H3_CLOUD = ROOT / "vendor/MiniMax-H3-Cloud/plugins/minimax-h3-cloud/runtime/scripts/h3-cloud.mjs"
 H3_CONFIG = ROOT / "config/minimax-h3-cloud/config.json"
-FFMPEG = ROOT / "vendor/DazhiApp/app/resources/ffmpeg/bin/ffmpeg.exe"
-FFPROBE = ROOT / "vendor/DazhiApp/app/resources/ffmpeg/bin/ffprobe.exe"
+FFMPEG = ROOT / "tools/ffmpeg/bin/ffmpeg.exe"
+FFPROBE = ROOT / "tools/ffmpeg/bin/ffprobe.exe"
+NODE = shutil.which("node") or "node"
 
 
 def load_project(pid):
@@ -131,7 +133,7 @@ def cmd_videos(args, project_path, project):
         k_last = base / "keyframes" / f"{sid}_last.png"
         vcfg = project.get("video", {})
         cmd = [
-            str(ROOT / "vendor/DazhiApp/app/resources/runtime/node.exe"),
+            str(NODE),
             str(H3_CLOUD), "generate", "--config", str(H3_CONFIG),
             "--aspect-ratio", vcfg.get("aspect_ratio", "16:9"),
             "--duration-seconds", str(seg["duration"]),
@@ -178,12 +180,12 @@ def cmd_videos(args, project_path, project):
         if rc != 0 or not video:
             print(f"[fail] {sid} rc={rc}; see {log_file}", flush=True)
             if keep_session:
-                subprocess.run([str(ROOT / "vendor/DazhiApp/app/resources/runtime/node.exe"), str(H3_CLOUD), "stop", "--yes", "--config", str(H3_CONFIG)], cwd=str(ROOT), env=h3_env(), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                subprocess.run([str(NODE), str(H3_CLOUD), "stop", "--yes", "--config", str(H3_CONFIG)], cwd=str(ROOT), env=h3_env(), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
             return 1
         print(f"[ok] {sid} -> {video} ({round(time.time()-t0,1)}s)", flush=True)
     if keep_session:
         print("[session] stopping cloud instance after batch", flush=True)
-        subprocess.run([str(ROOT / "vendor/DazhiApp/app/resources/runtime/node.exe"), str(H3_CLOUD), "stop", "--yes", "--config", str(H3_CONFIG)], cwd=str(ROOT), env=h3_env())
+        subprocess.run([str(NODE), str(H3_CLOUD), "stop", "--yes", "--config", str(H3_CONFIG)], cwd=str(ROOT), env=h3_env())
     return 0
 
 

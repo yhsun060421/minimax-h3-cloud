@@ -2,14 +2,14 @@
 # -*- coding: utf-8 -*-
 """Reproducible V2 horror-trailer stages. No legacy project mutation or title rendering."""
 from __future__ import annotations
-import argparse, hashlib, json, os, subprocess, sys, tempfile, warnings
+import argparse, hashlib, json, os, shutil, subprocess, sys, tempfile, warnings
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
 ROOT=Path(__file__).resolve().parents[1]
-FFMPEG=ROOT/'vendor/DazhiApp/app/resources/ffmpeg/bin/ffmpeg.exe'
-FFPROBE=ROOT/'vendor/DazhiApp/app/resources/ffmpeg/bin/ffprobe.exe'
-NODE=ROOT/'vendor/DazhiApp/app/resources/runtime/node.exe'
+FFMPEG=ROOT/'tools/ffmpeg/bin/ffmpeg.exe'
+FFPROBE=ROOT/'tools/ffmpeg/bin/ffprobe.exe'
+NODE=shutil.which('node') or 'node'
 H3=ROOT/'vendor/MiniMax-H3-Cloud/plugins/minimax-h3-cloud/runtime/scripts/h3-cloud.mjs'
 H3CFG=ROOT/'config/minimax-h3-cloud/config.json'
 NO_TEXT='no on-screen text, no captions, no subtitles, no logos, no watermarks, no overlay graphics.'
@@ -160,7 +160,7 @@ def keyframes(args,path,p):
     return 0
 
 def prompt_for(item,duration,bridge=False):
-    if bridge: return f"integrated_multimodal_description: Cinematic horror transition, 16:9, 24fps, {duration:g} seconds. A seamless atmospheric bridge using the actual supplied first and last frames; deliberate restrained camera movement and motivated transition. {item.get('prompt','')} {NO_TEXT}\noverall_soundscape: Diegetic transition ambience only.\n{NO_MUSIC}"
+    if bridge: return f"integrated_multimodal_description: Cinematic horror transition, 24fps, {duration:g} seconds. A seamless atmospheric bridge using the actual supplied first and last frames; deliberate restrained camera movement and motivated transition. {item.get('prompt','')} {NO_TEXT}\noverall_soundscape: Diegetic transition ambience only.\n{NO_MUSIC}"
     return item['prompt']
 def h3_env():
     sys.path.insert(0,str(ROOT/'scripts'))
@@ -173,23 +173,25 @@ def _stop_h3(env,log_handle=None):
     except Exception:
         pass
 
-def invoke_h3(prompt,outdir,duration,megapixels,first,last,log_path=None):
+def invoke_h3(prompt,outdir,duration,megapixels,first,last,log_path=None,aspect_ratio='16:9'):
+    keep_running=os.environ.get('H3_KEEP_RUNNING','1') not in ('0','false','False')
     outdir.mkdir(parents=True,exist_ok=True)
     env=h3_env(); log_path=Path(log_path or (outdir/'h3.log')); log_path.parent.mkdir(parents=True,exist_ok=True)
-    started=__import__('time').monotonic(); retry_window=600; retry_delay=20; attempt=0; env=h3_env()
+    started=__import__('time').monotonic(); retry_window=7200; retry_delay=30; attempt=0; env=h3_env()
     while True:
         attempt+=1
         attempt_dir=outdir/f'_attempt_{attempt:03d}_{__import__("uuid").uuid4().hex}'
         attempt_dir.mkdir(parents=True,exist_ok=False)
         pf=attempt_dir/'prompt.txt'; pf.write_text(prompt,encoding='utf-8')
-        cmd=[str(NODE),str(H3),'generate','--config',str(H3CFG),'--aspect-ratio','16:9','--duration-seconds',str(duration),'--megapixels',str(megapixels),'--prompt-file',str(pf),'--output-dir',str(attempt_dir),'--yes']
+        cmd=[str(NODE),str(H3),'generate','--config',str(H3CFG),'--aspect-ratio',str(aspect_ratio),'--duration-seconds',str(duration),'--megapixels',str(megapixels),'--prompt-file',str(pf),'--output-dir',str(attempt_dir),'--yes']
+        if keep_running: cmd.append('--keep-running')
         if first: cmd += ['--first-frame-image',str(first)]
         if last: cmd += ['--last-frame-image',str(last)]
         with log_path.open('a',encoding='utf-8') as log:
             log.write(f'\n[{__import__("datetime").datetime.now().isoformat()}] attempt {attempt}: starting cloud job\n'); log.flush()
             try: proc=subprocess.Popen(cmd,cwd=ROOT,env=env,stdout=log,stderr=subprocess.STDOUT)
             except Exception:
-                _stop_h3(env,log)
+                if not keep_running: _stop_h3(env,log)
                 raise
             try: rc=proc.wait(timeout=1800)
             except subprocess.TimeoutExpired:
@@ -203,22 +205,31 @@ def invoke_h3(prompt,outdir,duration,megapixels,first,last,log_path=None):
                     if decoded_frames>0: return artifact
                 except Exception: continue
             if rc==0:
-                _stop_h3(env)
+                if not keep_running: _stop_h3(env)
                 raise RuntimeError(f'H3 returned success but no valid mp4; inspect {log_path}')
             log.flush()
         text=log_path.read_text(encoding='utf-8',errors='replace')
         marker=f'attempt {attempt}: starting cloud job'
         text=text.rsplit(marker,1)[-1].lower()
         resource_error=('226604' in text or 'outofresources' in text or 'out of resources' in text)
+        # 库存不足与云端临时传输/实例启动失败都属于可重试的瞬时错误；
+        # 仅把明显确定性的配置/鉴权/参数错误排除在重试窗口外。
+        transient_error = resource_error or any(k in text for k in (
+            'compshare_process_error', 'runtime transport', 'ssh', 'connect-timeout',
+            'timed out', 'timeout', 'connection reset', 'econn', 'socket hang up'))
+        deterministic_error = any(k in text for k in (
+            'invalid api key', 'unauthorized', 'authentication', 'permission denied',
+            'prompt file not found', 'unknown option', 'invalid option'))
         elapsed=__import__('time').monotonic()-started
-        if not resource_error or elapsed+retry_delay>retry_window:
-            with log_path.open('a',encoding='utf-8') as log: log.write(f'retry stopped rc={rc}, resource_error={resource_error}, elapsed={elapsed:.1f}s\n')
-            _stop_h3(env)
+        if (deterministic_error or not transient_error) or elapsed+retry_delay>retry_window:
+            with log_path.open('a',encoding='utf-8') as log: log.write(f'retry stopped rc={rc}, resource_error={resource_error}, transient_error={transient_error}, elapsed={elapsed:.1f}s\n')
+            if not keep_running: _stop_h3(env)
             raise RuntimeError(f'H3 failed (rc={rc}); inspect {log_path}')
         with log_path.open('a',encoding='utf-8') as log:
-            log.write(f'resource error rc={rc}; no successful mp4 artifact; stopping failed cloud instance before retry in {retry_delay}s (max 600s total)\n')
-            _stop_h3(env,log)
-        __import__('time').sleep(retry_delay)
+            delay=6 if resource_error else retry_delay
+            log.write(f'transient failure rc={rc}; no successful mp4 artifact; keep_running={keep_running}; retry in {delay}s (max {retry_window}s total)\n')
+            if not keep_running: _stop_h3(env,log)
+        __import__('time').sleep(delay)
     
 
 def gen_stage(args,path,p,bridge=False):
@@ -258,7 +269,7 @@ def gen_stage(args,path,p,bridge=False):
     for t in tasks:
         sid,x,duration,outdir,out,first,last,deps,mp=t
         # invoke_h3 creates a unique output directory per paid attempt.
-        got=invoke_h3(prompt_for(x,duration,bridge),outdir,duration,mp,first,last,logdir/f'{sid}.h3.log')
+        got=invoke_h3(prompt_for(x,duration,bridge),outdir,duration,mp,first,last,logdir/f'{sid}.h3.log',aspect_ratio=p.get('video',{}).get('aspect_ratio','16:9'))
         out.parent.mkdir(parents=True,exist_ok=True); os.replace(got,out)
         entry={'dependencies':deps,'output':dep_manifest(out),'source_path':str(out.resolve()),'duration_requested':duration,'megapixels':mp}
         try:
@@ -361,7 +372,7 @@ def assemble(args,path,p):
         u['source_usable_frames_after_boundary_trim']=usable
         u['end_padding_clone_frames']=max(0,frames-usable)
         u['end_padding_note']='clones final usable frame(s) at unit end when source is shorter than planned; inspect for frozen tail' if u['end_padding_clone_frames'] else None
-        vf=f"select='gte(n,{u['head_frames']})',setpts=PTS-STARTPTS,fps=24,trim=end_frame={usable},tpad=stop_mode=clone:stop_duration={frames/24:.8f},trim=end_frame={frames},scale=3840:2160:force_original_aspect_ratio=increase,crop=3840:2160,setsar=1,format=yuv420p"
+        fw=int(p.get('format',{}).get('width',3840)); fh=int(p.get('format',{}).get('height',2160)); vf=f"select='gte(n,{u['head_frames']})',setpts=PTS-STARTPTS,fps=24,trim=end_frame={usable},tpad=stop_mode=clone:stop_duration={frames/24:.8f},trim=end_frame={frames},scale={fw}:{fh}:force_original_aspect_ratio=increase,crop={fw}:{fh},setsar=1,format=yuv420p"
         vo=work/f'{ix:03d}.mp4'
         subprocess.run([str(FFMPEG),'-y','-i',str(src),'-vf',vf,'-frames:v',str(frames),'-an','-c:v','libx264','-preset','veryfast','-crf','18','-r','24',str(vo)],check=True)
         normalized.append(vo)
@@ -389,7 +400,7 @@ def assemble(args,path,p):
         u['start_frame']=cursor; u['end_frame_exclusive']=cursor+u['planned_frames']; u['source_sha256']=sha(u['source'])
         if u.get('original_source'): u['original_source_sha256']=sha(u['original_source'])
         cursor+=u['planned_frames']
-    timeline={'fps':24,'total_frames':planned,'duration_seconds':planned/24,'units':units,'title_overlay':{'text':'白手套','start_frame':round(119*24),'end_frame':round(124*24),'source':'overlay track only; not rendered here'}}
+    timeline={'fps':24,'total_frames':planned,'duration_seconds':planned/24,'units':units,'title_overlay':{'text':'白手套','start_frame':round(max(0,(planned/24)-5)*24),'end_frame':planned,'source':'overlay track only; not rendered here'}}
     atomic_json(base/'timeline.json',timeline)
     return 0
 

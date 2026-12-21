@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SR = 48000
 SEED = 240124
 BPM = 120.0
-BUNDLED_BIN = ROOT / 'vendor' / 'DazhiApp' / 'app' / 'resources' / 'ffmpeg' / 'bin'
+BUNDLED_BIN = ROOT / 'tools' / 'ffmpeg' / 'bin'
 
 
 def _project_path(name: str) -> Path:

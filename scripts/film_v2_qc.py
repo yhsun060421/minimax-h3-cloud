@@ -6,7 +6,7 @@ from pathlib import Path
 from typing import Any
 
 ROOT=Path(__file__).resolve().parents[1]
-FFBIN=ROOT/'vendor/DazhiApp/app/resources/ffmpeg/bin'
+FFBIN=ROOT/'tools/ffmpeg/bin'
 FFPROBE=FFBIN/'ffprobe.exe'; FFMPEG=FFBIN/'ffmpeg.exe'
 FPS=24; EXPECT_FRAMES=2976
 MANUAL_PENDING=['visual_no_text_manual_review','native_scene_adherence_review','audio_listening_manual_review','ocr_text_review','speaker_embedding_review']

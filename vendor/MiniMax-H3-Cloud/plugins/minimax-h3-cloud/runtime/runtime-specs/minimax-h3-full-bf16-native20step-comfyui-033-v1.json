@@ -1,0 +1,78 @@
+{
+  "id": "minimax-h3-full-bf16-native20step-comfyui-033-v1",
+  "schemaVersion": 1,
+  "engine": {
+    "type": "comfyui",
+    "version": "0.33.0",
+    "commit": "2f35f4a08176d993cded35dac3332be4f7287f41",
+    "repository": "https://github.com/Comfy-Org/ComfyUI"
+  },
+  "workflow": {
+    "modes": {
+      "text-to-video": "workflows/official-h3-fl2va-native-20step-bf16-api.json",
+      "first-frame-to-video": "workflows/official-h3-fl2va-native-20step-bf16-api.json",
+      "last-frame-to-video": "workflows/official-h3-fl2va-native-20step-bf16-api.json",
+      "first-last-frame-to-video": "workflows/official-h3-fl2va-native-20step-bf16-api.json",
+      "reference-image-to-video": "workflows/official-h3-reference-image-native-20step-api.json"
+    },
+    "upstreamTemplates": {
+      "textOrFirstFrame": "https://github.com/Comfy-Org/workflow_templates/blob/main/templates/video_minimax_h3_t2v.json",
+      "reference": "https://github.com/Comfy-Org/workflow_templates/blob/main/templates/video_minimax_h3_r2v.json"
+    }
+  },
+  "acceleration": {
+    "type": "none",
+    "steps": 20,
+    "note": "原生 20 步满血 BF16，不使用 Turbo 蒸馏 LoRA"
+  },
+  "models": {
+    "sources": {
+      "base": {
+        "repository": "Comfy-Org/MiniMax-H3",
+        "revision": "4cc1d817b6184899b41293954329f576cb5ae86b",
+        "license": "minimax-h3-community"
+      }
+    },
+    "files": [
+      {
+        "source": "base",
+        "path": "diffusion_models/minimax_h3_fl2va_bf16.safetensors",
+        "sizeBytes": 66280487368,
+        "sha256": "907d4add438438ec1544f5240c3b38532ed934fe6be75677a6bbda2a6fdd6182"
+      },
+      {
+        "source": "base",
+        "path": "text_encoders/qwen3vl_32b_minimax_h3_bf16.safetensors",
+        "sizeBytes": 51506295256,
+        "sha256": "600d567f6a9629c8574e8e7041b199bdd9c59a986afa7906910a81919610607d"
+      },
+      {
+        "source": "base",
+        "path": "vae/minimax_h3_video_vae_fp16.safetensors",
+        "sizeBytes": 5207808496,
+        "sha256": "7c1f131492e7eddacaac9069a61b81bdd39de5cc96561e677c5eab1cdce5e522"
+      },
+      {
+        "source": "base",
+        "path": "vae/minimax_h3_audio_vae_fp32.safetensors",
+        "sizeBytes": 605254808,
+        "sha256": "8e505d95dd1561d47abd43d4238fd40d9bb1ae9e147ed0a4cba778d76ae4db48"
+      }
+    ]
+  },
+  "service": {
+    "softwareName": "ComfyUI",
+    "healthPath": "/system_stats",
+    "objectInfoPath": "/object_info"
+  },
+  "output": {
+    "container": "mp4",
+    "videoNode": "SaveVideo",
+    "requiresAudio": true
+  },
+  "allowedPresets": [
+    "preview",
+    "balanced",
+    "short_hq"
+  ]
+}

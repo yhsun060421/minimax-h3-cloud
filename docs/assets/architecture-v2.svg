@@ -1,0 +1,184 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="920" viewBox="0 0 1600 920" role="img" aria-label="Video Agent Architecture">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#070B14"/>
+      <stop offset="55%" stop-color="#0B1324"/>
+      <stop offset="100%" stop-color="#101A30"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#22D3EE"/>
+      <stop offset="50%" stop-color="#818CF8"/>
+      <stop offset="100%" stop-color="#F59E0B"/>
+    </linearGradient>
+    <linearGradient id="card" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#111C33" stop-opacity="0.98"/>
+      <stop offset="100%" stop-color="#0B1425" stop-opacity="0.98"/>
+    </linearGradient>
+    <linearGradient id="cardHi" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#162544" stop-opacity="0.98"/>
+      <stop offset="100%" stop-color="#0C1730" stop-opacity="0.98"/>
+    </linearGradient>
+    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="14" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="10" stdDeviation="18" flood-color="#000000" flood-opacity="0.45"/>
+    </filter>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0H0V40" fill="none" stroke="#8FB4FF" stroke-opacity="0.055" stroke-width="1"/>
+    </pattern>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10Z" fill="#7DD3FC"/>
+    </marker>
+    <style>
+      .title{font-family:'Inter','Segoe UI','Microsoft YaHei',sans-serif;font-weight:800;fill:#F8FAFC}
+      .sub{font-family:'Inter','Segoe UI','Microsoft YaHei',sans-serif;fill:#9FB3D1}
+      .h{font-family:'Inter','Segoe UI','Microsoft YaHei',sans-serif;font-weight:700;fill:#F1F5F9}
+      .b{font-family:'Inter','Segoe UI','Microsoft YaHei',sans-serif;fill:#B9C8DE}
+      .small{font-family:'JetBrains Mono','Consolas','Microsoft YaHei',monospace;fill:#7DD3FC}
+      .tag{font-family:'JetBrains Mono','Consolas','Microsoft YaHei',monospace;font-weight:600;fill:#C4B5FD}
+    </style>
+  </defs>
+
+  <rect width="1600" height="920" fill="url(#bg)"/>
+  <rect width="1600" height="920" fill="url(#grid)"/>
+  <circle cx="1450" cy="90" r="260" fill="#22D3EE" opacity="0.07"/>
+  <circle cx="120" cy="820" r="320" fill="#818CF8" opacity="0.07"/>
+
+  <rect x="64" y="46" width="232" height="34" rx="17" fill="#0F2137" stroke="#22D3EE" stroke-opacity="0.45"/>
+  <circle cx="86" cy="63" r="5" fill="#34D399"/>
+  <text x="102" y="68" class="small" font-size="14">VIDEO AGENT PIPELINE · v2.0</text>
+
+  <text x="64" y="140" class="title" font-size="46">剧本 → 成片 · 一条龙视频 Agent 架构</text>
+  <text x="64" y="178" class="sub" font-size="19">从自然语言需求到可交付成片：Skill 分析 · H3 提示词 · 云端生成 · 声音与透明字效 · 实测 QC</text>
+  <rect x="64" y="198" width="1472" height="2" fill="url(#accent)" opacity="0.75"/>
+
+  <!-- flow cards -->
+  <!-- card 1 -->
+  <g filter="url(#shadow)">
+    <rect x="64" y="246" width="214" height="390" rx="22" fill="url(#card)" stroke="#22D3EE" stroke-opacity="0.35"/>
+    <rect x="64" y="246" width="214" height="6" rx="3" fill="#22D3EE"/>
+    <circle cx="96" cy="292" r="22" fill="#0E2A3D" stroke="#22D3EE" stroke-opacity="0.7"/>
+    <text x="96" y="299" text-anchor="middle" class="tag" font-size="16">01</text>
+    <text x="130" y="299" class="h" font-size="21">获取提示词</text>
+    <text x="130" y="323" class="h" font-size="21">和剧本</text>
+    <text x="88" y="374" class="b" font-size="15">· 剧本 DOCX / PDF</text>
+    <text x="88" y="400" class="b" font-size="15">· 分镜与镜头表</text>
+    <text x="88" y="426" class="b" font-size="15">· 人物 / 场景参考图</text>
+    <text x="88" y="452" class="b" font-size="15">· 自然语言需求</text>
+    <rect x="84" y="486" width="174" height="34" rx="10" fill="#0A1B2B"/>
+    <text x="98" y="508" class="small" font-size="13">输入素材 → 结构化</text>
+    <text x="88" y="560" class="sub" font-size="13">输出：project.json</text>
+    <text x="88" y="582" class="sub" font-size="13">镜头 / 角色 / 连续性</text>
+  </g>
+
+  <path d="M286 440H314" stroke="#7DD3FC" stroke-width="2.5" marker-end="url(#arrow)" opacity="0.9"/>
+
+  <!-- card 2 -->
+  <g filter="url(#shadow)">
+    <rect x="324" y="246" width="214" height="390" rx="22" fill="url(#card)" stroke="#60A5FA" stroke-opacity="0.35"/>
+    <rect x="324" y="246" width="214" height="6" rx="3" fill="#60A5FA"/>
+    <circle cx="356" cy="292" r="22" fill="#10203B" stroke="#60A5FA" stroke-opacity="0.7"/>
+    <text x="356" y="299" text-anchor="middle" class="tag" font-size="16">02</text>
+    <text x="390" y="299" class="h" font-size="21">运行 Skill</text>
+    <text x="348" y="374" class="b" font-size="15">· ai-film-router</text>
+    <text x="348" y="400" class="b" font-size="15">· 剧本→分镜提示词</text>
+    <text x="348" y="426" class="b" font-size="15">· 导演 / 轴线 / 节奏</text>
+    <text x="348" y="452" class="b" font-size="15">· 关键帧提示词引擎</text>
+    <rect x="344" y="486" width="174" height="34" rx="10" fill="#0D1E38"/>
+    <text x="358" y="508" class="small" font-size="13">已内化 · 无需外挂</text>
+    <text x="348" y="560" class="sub" font-size="13">输出：镜头表 / 桥段</text>
+    <text x="348" y="582" class="sub" font-size="13">文字 cue / SFX 表</text>
+  </g>
+
+  <path d="M546 440H574" stroke="#7DD3FC" stroke-width="2.5" marker-end="url(#arrow)" opacity="0.9"/>
+
+  <!-- card 3 -->
+  <g filter="url(#shadow)">
+    <rect x="584" y="246" width="214" height="390" rx="22" fill="url(#card)" stroke="#818CF8" stroke-opacity="0.4"/>
+    <rect x="584" y="246" width="214" height="6" rx="3" fill="#818CF8"/>
+    <circle cx="616" cy="292" r="22" fill="#171F44" stroke="#818CF8" stroke-opacity="0.75"/>
+    <text x="616" y="299" text-anchor="middle" class="tag" font-size="16">03</text>
+    <text x="650" y="299" class="h" font-size="21">构建 MiniMax</text>
+    <text x="650" y="323" class="h" font-size="21">提示词</text>
+    <text x="608" y="374" class="b" font-size="15">· 官方三字段</text>
+    <text x="608" y="400" class="b" font-size="15">· Ref2VA 六段格式</text>
+    <text x="608" y="426" class="b" font-size="15">· 禁字 / 禁水印 / 禁乐</text>
+    <text x="608" y="452" class="b" font-size="15">· POV / 参考图绑定</text>
+    <rect x="604" y="486" width="174" height="34" rx="10" fill="#131B3A"/>
+    <text x="618" y="508" class="small" font-size="13">h3_prompt.py check</text>
+    <text x="608" y="560" class="sub" font-size="13">输出：每镜 prompt.txt</text>
+    <text x="608" y="582" class="sub" font-size="13">+ 自动校验报告</text>
+  </g>
+
+  <path d="M806 440H834" stroke="#7DD3FC" stroke-width="2.5" marker-end="url(#arrow)" opacity="0.9"/>
+
+  <!-- card 4 -->
+  <g filter="url(#shadow)">
+    <rect x="844" y="246" width="214" height="390" rx="22" fill="url(#cardHi)" stroke="#A78BFA" stroke-opacity="0.45"/>
+    <rect x="844" y="246" width="214" height="6" rx="3" fill="#A78BFA"/>
+    <circle cx="876" cy="292" r="22" fill="#1D1A45" stroke="#A78BFA" stroke-opacity="0.8"/>
+    <text x="876" y="299" text-anchor="middle" class="tag" font-size="16">04</text>
+    <text x="910" y="299" class="h" font-size="21">生成</text>
+    <text x="868" y="374" class="b" font-size="15">· 关键帧 / 资产图</text>
+    <text x="868" y="400" class="b" font-size="15">· MiniMax H3 云端</text>
+    <text x="868" y="426" class="b" font-size="15">· HappyWan official</text>
+    <text x="868" y="452" class="b" font-size="15">· 真实首尾帧桥段</text>
+    <rect x="864" y="486" width="174" height="34" rx="10" fill="#181A3E"/>
+    <text x="878" y="508" class="small" font-size="13">自动关机 · 可续跑</text>
+    <text x="868" y="560" class="sub" font-size="13">输出：clips / bridges</text>
+    <text x="868" y="582" class="sub" font-size="13">+ manifest / 哈希</text>
+  </g>
+
+  <path d="M1066 440H1094" stroke="#7DD3FC" stroke-width="2.5" marker-end="url(#arrow)" opacity="0.9"/>
+
+  <!-- card 5 -->
+  <g filter="url(#shadow)">
+    <rect x="1104" y="246" width="214" height="390" rx="22" fill="url(#cardHi)" stroke="#F59E0B" stroke-opacity="0.45"/>
+    <rect x="1104" y="246" width="214" height="6" rx="3" fill="#F59E0B"/>
+    <circle cx="1136" cy="292" r="22" fill="#35250D" stroke="#F59E0B" stroke-opacity="0.8"/>
+    <text x="1136" y="299" text-anchor="middle" class="tag" font-size="16">05</text>
+    <text x="1170" y="299" class="h" font-size="21">制作特效</text>
+    <text x="1170" y="323" class="h" font-size="21">与声音</text>
+    <text x="1128" y="374" class="b" font-size="15">· 剪辑 / 转场 / 调色</text>
+    <text x="1128" y="400" class="b" font-size="15">· 豆包 TTS 3.0</text>
+    <text x="1128" y="426" class="b" font-size="15">· Freesound CC0 配乐</text>
+    <text x="1128" y="452" class="b" font-size="15">· Ink V3 Hero 字幕</text>
+    <rect x="1124" y="486" width="174" height="34" rx="10" fill="#2A1D0C"/>
+    <text x="1138" y="508" class="small" font-size="13">三轨分离 · 独立质检</text>
+    <text x="1128" y="560" class="sub" font-size="13">输出：mix / overlay</text>
+    <text x="1128" y="582" class="sub" font-size="13">+ 双语字幕 / 片名</text>
+  </g>
+
+  <path d="M1326 440H1354" stroke="#7DD3FC" stroke-width="2.5" marker-end="url(#arrow)" opacity="0.9"/>
+
+  <!-- card 6 -->
+  <g filter="url(#shadow)">
+    <rect x="1364" y="246" width="172" height="390" rx="22" fill="url(#card)" stroke="#34D399" stroke-opacity="0.45"/>
+    <rect x="1364" y="246" width="172" height="6" rx="3" fill="#34D399"/>
+    <circle cx="1396" cy="292" r="22" fill="#0C2C28" stroke="#34D399" stroke-opacity="0.8"/>
+    <text x="1396" y="299" text-anchor="middle" class="tag" font-size="16">06</text>
+    <text x="1430" y="299" class="h" font-size="21">QC</text>
+    <text x="1388" y="374" class="b" font-size="15">· 自动结构检查</text>
+    <text x="1388" y="400" class="b" font-size="15">· 响度 / 峰值</text>
+    <text x="1388" y="426" class="b" font-size="15">· 字幕 / 帧数</text>
+    <text x="1388" y="452" class="b" font-size="15">· 人工项 pending</text>
+    <rect x="1384" y="486" width="132" height="34" rx="10" fill="#0A2422"/>
+    <text x="1396" y="508" class="small" font-size="13">不伪造通过</text>
+    <text x="1388" y="560" class="sub" font-size="13">输出：最终 MP4</text>
+    <text x="1388" y="582" class="sub" font-size="13">QC / manifest</text>
+  </g>
+
+  <!-- bottom band -->
+  <rect x="64" y="686" width="1472" height="172" rx="22" fill="#0A1322" stroke="#334155" stroke-opacity="0.6"/>
+  <text x="92" y="728" class="h" font-size="18">Agent 编排层</text>
+  <text x="92" y="758" class="b" font-size="15">Claude Code / 通用 Agent · 自然语言指令 · 分阶段可恢复 · 无网页 / 无画布 / 无 Tailscale</text>
+  <text x="92" y="792" class="h" font-size="18">安全与配置</text>
+  <text x="92" y="822" class="b" font-size="15">API Key 仅存 gitignored 本地配置或环境变量 · 仓库只提交 *.example.json · 不打印 / 不提交</text>
+  <text x="1010" y="728" class="h" font-size="18">产物</text>
+  <text x="1010" y="758" class="small" font-size="14">data/film-projects/&lt;id&gt;/output/</text>
+  <text x="1010" y="786" class="b" font-size="14">成片 MP4 · 预览 · QC · manifest</text>
+  <rect x="1010" y="806" width="470" height="34" rx="10" fill="#0E1D33"/>
+  <text x="1028" y="828" class="small" font-size="13">当前最终版：white-gloves-v5-refcut · 1280×720 · 134.83s</text>
+</svg>

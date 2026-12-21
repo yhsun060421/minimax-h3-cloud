@@ -26,14 +26,17 @@ class CoreTests(unittest.TestCase):
     def test_project_refs_cannot_point_to_v1_media(self):
         p=project(); p['refs']={'bad':'data/film-projects/white-gloves/clips/s01.mp4'}
         self.assertTrue(any('project.refs.bad' in x for x in core.validate_project(p,Path('.'))))
+    @unittest.skipUnless((Path(__file__).resolve().parents[1]/'data/film-projects/white-gloves-v2/project.json').exists(), 'V1-V4 本地数据已删除')
     def test_actual_project_validates(self):
         path,data=core.load_project('white-gloves-v2')
         self.assertEqual(core.validate_project(data,path.parent),[])
+    @unittest.skipUnless((Path(__file__).resolve().parents[1]/'data/film-projects/white-gloves-v2/project.json').exists(), 'V1-V4 本地数据已删除')
     def test_cloud_actions_default_to_one_worker(self):
         from unittest.mock import patch
         with patch.object(core,'gen_stage',return_value=0) as stage:
             self.assertEqual(core.main(['--project','white-gloves-v2','shots']),0)
             self.assertEqual(stage.call_args.args[0].workers,1)
+    @unittest.skipUnless((Path(__file__).resolve().parents[1]/'data/film-projects/white-gloves-v2/project.json').exists(), 'V1-V4 本地数据已删除')
     def test_cloud_actions_reject_parallel_workers(self):
         with self.assertRaises(SystemExit): core.main(['--project','white-gloves-v2','shots','--workers','2'])
     def test_exact_frame_budget(self):

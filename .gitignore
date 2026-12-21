@@ -4,8 +4,19 @@
 # 临时文件
 tmp/
 
-# 敏感凭证（绝对不要提交）
+# 敏感凭证（绝对不要提交；只提交 *.example.json / api_profiles.json）
 config/compshare/config.json
+config/compshare/ssh-cache.json
+config/minimax-h3-cloud/config.json
+config/hualong/
+config/volcengine/
+config/tongyi/
+config/comfyui-user/minimax_h3_rewriter/api_secrets.enc
+config/comfyui-user/minimax_h3_rewriter/api_secrets.lock
+.env
+
+# 提示词重写器：官方指南按许可从上游拉取、不随仓库分发
+config/comfyui-user/minimax_h3_rewriter/guides/
 
 # 运行时数据 / 状态 / 日志 / 输出
 data/
@@ -18,25 +29,15 @@ outputs/
 __pycache__/
 *.pyc
 
-# CompShare CLI 本地 SSH 缓存（含实例登录密码，禁止提交）
-config/compshare/ssh-cache.json
+# 本地软件/授权/技能备份（体积大且含个人授权文件，禁止提交）
+local-backup/
 
-# 提示词重写器：官方指南按许可从上游拉取、不随仓库分发；密钥文件禁止提交
-config/comfyui-user/minimax_h3_rewriter/guides/
-config/comfyui-user/minimax_h3_rewriter/api_secrets.enc
-config/comfyui-user/minimax_h3_rewriter/api_secrets.lock
+# 本地 ffmpeg 二进制（体积大，按 README 安装到 tools/ffmpeg/bin 或放入 PATH）
+tools/ffmpeg/
 
-# 大智创作平台：安装包/解包应用体积大（含运行环境与模型资源），不提交；重新解包后按 docs/dazhi-web.md 打补丁
-vendor/DazhiApp/
-大智创作平台-0.1.0-安装包.exe
-# 著作权授权书原件（含个人签章，禁止提交/外传）
-大智创作平台-著作权授权书_*.pdf
-
-
-# 火龙生图 API 凭证（含密钥，禁止提交）
-config/hualong/
-
-# 技能包、原始素材与压缩包（本地使用，不提交 GitHub）
-vendor/AI-Film-Skills/
+# 原始素材、技能包与压缩包（本地使用，不提交 GitHub）
 恐怖片素材/
+v3素材/
+v4素材/
+v5素材/
 *.zip

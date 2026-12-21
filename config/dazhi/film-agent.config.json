@@ -1,6 +1,0 @@
-{
-  "port": 8191,
-  "comfyUrl": "http://127.0.0.1:8188",
-  "dataDir": "D:/HuaweiMoveData/Users/Cabbage/Desktop/minimax-h3/data/dazhi/data",
-  "skillsDir": "D:/HuaweiMoveData/Users/Cabbage/Desktop/minimax-h3/vendor/DazhiApp/app/resources/film-agent/skills"
-}

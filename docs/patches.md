@@ -35,3 +35,20 @@
 - 原因：原方案推荐的 5090-96GB 在优云智算所有可用区无库存，经用户确认改用插件自带的 5090-64GB 候选配置；
   查询时实时价格为 ¥3.87/小时（超过原上限 ¥2.6，会被价格守卫拒绝）。
 - 用户确认后将 `maximumHourlyPrice` 调整为 4.0；实例实际账单约 ¥3.64/小时 + 磁盘 ¥0.02/小时。
+
+
+## 4. 满血版 MiniMax H3 BF16 原生 20-step 运行配置（2026-12-17）
+
+用户要求改用更高算力实例（≥ ¥8/小时）并部署满血版 MiniMax H3、常开不反复开关机后新增以下**新增文件**（未改动原有 Turbo 8-step 配置）：
+
+- 新工作流：`workflows/official-h3-fl2va-native-20step-bf16-api.json`
+  - 使用 `minimax_h3_fl2va_bf16.safetensors`（原版未剪枝 BF16，66.3GB）+ `qwen3vl_32b_minimax_h3_bf16.safetensors`（51.5GB）
+  - 移除 Turbo 8-step LoRA，`BasicScheduler` 改为原生 **20 步**（`simple`、`res_multistep`）
+- 新 Runtime Spec：`runtime-specs/minimax-h3-full-bf16-native20step-comfyui-033-v1.json`
+  - 模型 SHA-256 来自 ModelScope 仓库元数据并与本地缓存大小核对
+- 新 Profile：`profiles/compshare-official-h3-full-bf16-native20step-033-rtx6000d.json`
+- 新 Deployment Binding：`deployments/compshare/official-comfyui-033-rtx6000d-full-bf16.json`
+  - 镜像：`compshareImage-1u5sggbztpy6`（ComfyUI 基础镜像纯净版 0.33.0 通用版）
+  - 规格：`RTX6000D` × 1 / 20 核 / 120GiB 内存 / 100GiB 云盘；实际实例硬件为 **NVIDIA RTX PRO 6000 Blackwell Server Edition 97887 MiB**，按 RTX6000D 计费约 ¥8.05/小时 + 磁盘 ¥0.04/小时（实测约 ¥8.09–8.52/小时）。
+- 新实例：`cpod-1z02t73seeh8`（`minimax-h3-full-rtx6000d`，cn-sh2-03）
+- 常开设置（用户明确要求）：`config/minimax-h3-cloud/config.json` 中 `safety.stopAfterJob=false`、`safety.scheduleStopAfter=null`，`film_v2_core.invoke_h3` 传入 `--keep-running`，不再每次任务后关机；旧的 5090 实例 `cpod-1yygm8s7z9o4` 已停止。

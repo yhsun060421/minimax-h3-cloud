@@ -1,0 +1,46 @@
+{
+  "id": "compshare-official-comfyui-033-rtx6000d-full-bf16",
+  "provider": "compshare",
+  "purpose": "formal-runtime-full-bf16-96gb",
+  "runtimeSpec": "runtime-specs/minimax-h3-full-bf16-native20step-comfyui-033-v1.json",
+  "image": {
+    "id": "compshareImage-1u5sggbztpy6",
+    "source": "platform",
+    "name": "ComfyUI基础镜像纯净版0.33.0"
+  },
+  "compute": {
+    "gpu": "RTX6000D",
+    "count": 1,
+    "cpu": 20,
+    "memoryGiB": 120,
+    "diskGiB": 100,
+    "diskType": "CLOUD_SSD",
+    "chargeType": "Postpay",
+    "cpuPlatform": "Auto"
+  },
+  "placementStrategy": "first-compatible",
+  "placementCandidates": [
+    {
+      "region": "cn-sh2",
+      "zone": "cn-sh2-03"
+    }
+  ],
+  "modelCache": {
+    "provider": "compshare-model-repository",
+    "sources": {
+      "base": {
+        "name": "MiniMax-H3",
+        "path": "/model/ModelScope/Comfy-Org/MiniMax-H3"
+      }
+    },
+    "targetRoot": "/root/ComfyUI/models",
+    "markerRoot": "/root/.cache/minimax-h3/runtime-prepared",
+    "copyToSystemDisk": false
+  },
+  "instanceName": "minimax-h3-full-bf16-rtx6000d",
+  "maximumHourlyPrice": 9.0,
+  "softwareName": "ComfyUI",
+  "safety": {
+    "scheduleStopAfter": "8h"
+  }
+}
