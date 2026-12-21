@@ -6,10 +6,10 @@ import film_v2_qc as qc
 ROOT=Path(__file__).resolve().parents[1]
 
 class FilmV2QCTests(unittest.TestCase):
- @unittest.skipUnless((ROOT/'data/film-projects/white-gloves-v2/project.json').exists(), 'V1-V4 本地数据已删除')
+ @unittest.skipUnless((ROOT/'data/film-projects/demo-project/project.json').exists(), '示例作品数据不在仓库中')
  def test_project_path_is_v2_project(self):
-  p=qc.project_path('white-gloves-v2')
-  self.assertEqual(p.name,'project.json');self.assertEqual(p.parent.name,'white-gloves-v2')
+  p=qc.project_path('demo-project')
+  self.assertEqual(p.name,'project.json');self.assertEqual(p.parent.name,'demo-project')
  def test_incomplete_assets_stay_pending_and_report_not_pass(self):
   work=ROOT/'tmp'/'test-film-v2-qc-incomplete';shutil.rmtree(work,ignore_errors=True);work.mkdir(parents=True)
   try:
@@ -36,7 +36,7 @@ class FilmV2QCTests(unittest.TestCase):
    final=work/'final.mp4';project=work/'project.json';base=work/'base.mp4';overlay=work/'overlay.mov'
    final.write_bytes(b'final-v1');project.write_bytes(b'project');base.write_bytes(b'base');overlay.write_bytes(b'overlay')
    inputs={name:{'path':str(path.resolve()),'sha256':qc.sha(path)} for name,path in {'project':project,'base':base,'overlay':overlay}.items()}
-   data={'schema':'white-gloves-v2-final-v1','output':{'path':str(final.resolve()),'sha256':qc.sha(final)},'inputs':inputs}
+   data={'schema':'video-final-v1','output':{'path':str(final.resolve()),'sha256':qc.sha(final)},'inputs':inputs}
    sidecar=final.with_name(final.name+'.manifest.json');sidecar.write_text(json.dumps(data),encoding='utf-8')
    self.assertTrue(qc.final_manifest_status(final,{'project':project,'base':base,'overlay':overlay})['current'])
    base.write_bytes(b'base-changed')

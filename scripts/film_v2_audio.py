@@ -360,7 +360,7 @@ def mix(path,voice=None):
 
 
 def main(argv=None):
-    p=argparse.ArgumentParser(description=__doc__); p.add_argument('--project',default='white-gloves-v2'); p.add_argument('--voice',help='optional supplied voice stem (never synthesized or cloned)'); sub=p.add_subparsers(dest='command',required=True); sub.add_parser('prepare'); sub.add_parser('mix'); a=p.parse_args(argv)
+    p=argparse.ArgumentParser(description=__doc__); p.add_argument('--project',default='demo-project'); p.add_argument('--voice',help='optional supplied voice stem (never synthesized or cloned)'); sub=p.add_subparsers(dest='command',required=True); sub.add_parser('prepare'); sub.add_parser('mix'); a=p.parse_args(argv)
     project_path=_project_path(a.project)
     if not project_path.exists(): p.error(f'project file does not exist: {project_path}')
     if a.command=='prepare':prepare(project_path)

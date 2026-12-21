@@ -169,7 +169,7 @@ def render(args):
 
 if __name__=='__main__':
     ap = argparse.ArgumentParser()
-    ap.add_argument('--project',default='white-gloves-v2')
+    ap.add_argument('--project',default='demo-project')
     ap.add_argument('--output')
     ap.add_argument('--start-frame',type=int,default=0)
     ap.add_argument('--frames',type=int)

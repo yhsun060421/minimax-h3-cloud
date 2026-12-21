@@ -1,11 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1080" viewBox="0 0 1600 1080" role="img" aria-label="Prompt and Iteration Path V1 to V5">
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1080" viewBox="0 0 1600 1080" role="img" aria-label="Prompt and Architecture Iteration Path">
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#070B14"/><stop offset="55%" stop-color="#0B1324"/><stop offset="100%" stop-color="#11182B"/>
-    </linearGradient>
-    <linearGradient id="line" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0%" stop-color="#22D3EE"/><stop offset="30%" stop-color="#60A5FA"/><stop offset="55%" stop-color="#818CF8"/><stop offset="78%" stop-color="#A78BFA"/><stop offset="100%" stop-color="#F59E0B"/>
-    </linearGradient>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#070B14"/><stop offset="55%" stop-color="#0B1324"/><stop offset="100%" stop-color="#11182B"/></linearGradient>
+    <linearGradient id="line" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#22D3EE"/><stop offset="30%" stop-color="#60A5FA"/><stop offset="55%" stop-color="#818CF8"/><stop offset="78%" stop-color="#A78BFA"/><stop offset="100%" stop-color="#F59E0B"/></linearGradient>
     <linearGradient id="c1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#10283A"/><stop offset="100%" stop-color="#0B1627"/></linearGradient>
     <linearGradient id="c2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#122544"/><stop offset="100%" stop-color="#0B162B"/></linearGradient>
     <linearGradient id="c3" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1A1F4A"/><stop offset="100%" stop-color="#0C1530"/></linearGradient>
@@ -25,125 +21,124 @@
   <rect width="1600" height="1080" fill="url(#bg)"/><rect width="1600" height="1080" fill="url(#grid)"/>
   <circle cx="1480" cy="100" r="240" fill="#F59E0B" opacity="0.07"/><circle cx="100" cy="1000" r="280" fill="#22D3EE" opacity="0.07"/>
 
-  <rect x="64" y="46" width="268" height="34" rx="17" fill="#0F2137" stroke="#F59E0B" stroke-opacity="0.45"/>
+  <rect x="64" y="46" width="300" height="34" rx="17" fill="#0F2137" stroke="#F59E0B" stroke-opacity="0.45"/>
   <circle cx="86" cy="63" r="5" fill="#F59E0B"/>
-  <text x="102" y="68" class="mono" font-size="14">PROMPT &amp; ITERATION PATH · V1 → V5</text>
-  <text x="64" y="140" class="title" font-size="46">提示词驱动的 V1 → V5 迭代路径</text>
-  <text x="64" y="178" class="sub" font-size="19">每一次用户反馈如何变成可复用的规则：剧本结构化 · 真实桥段 · 三轨分离 · POV 一致性 · 情绪配音 · 真实音效 · 帧精确剪辑 · QC 诚实</text>
+  <text x="102" y="68" class="mono" font-size="14">PROMPT &amp; ARCHITECTURE ITERATION · V1 → V5</text>
+  <text x="64" y="140" class="title" font-size="46">从作品迭代沉淀通用架构能力</text>
+  <text x="64" y="178" class="sub" font-size="19">每一次用户反馈如何变成可复用的通用规则：镜头结构化 · 真实桥段 · 三轨分离 · 一致性约束 · 情绪配音 · 真实音效 · EDL 修复 · QC 诚实</text>
   <rect x="64" y="198" width="1472" height="2" fill="url(#line)" opacity="0.8"/>
 
-  <!-- timeline line -->
   <path d="M150 258H1450" stroke="url(#line)" stroke-width="4" opacity="0.55"/>
   <circle cx="150" cy="258" r="8" fill="#22D3EE"/><circle cx="480" cy="258" r="8" fill="#60A5FA"/><circle cx="810" cy="258" r="8" fill="#818CF8"/><circle cx="1140" cy="258" r="8" fill="#A78BFA"/><circle cx="1450" cy="258" r="8" fill="#F59E0B"/>
 
-  <!-- V1 card -->
+  <!-- V1 -->
   <g filter="url(#sh)">
     <rect x="64" y="286" width="280" height="424" rx="20" fill="url(#c1)" stroke="#22D3EE" stroke-opacity="0.35"/>
     <rect x="64" y="286" width="280" height="5" rx="2.5" fill="#22D3EE"/>
     <text x="88" y="334" class="tag" font-size="26" fill="#22D3EE">V1</text>
-    <text x="132" y="332" class="h" font-size="18">云端 H3 跑通</text>
-    <text x="88" y="368" class="mono" font-size="12">2026-12-16 · 初版</text>
-    <text x="88" y="404" class="b" font-size="14">· 优云 5090-64GB + MiniMax H3</text>
-    <text x="88" y="428" class="b" font-size="14">· orca / deepseek 调度，不用 Codex</text>
-    <text x="88" y="452" class="b" font-size="14">· 剧本 + 人物图 → 10 段</text>
-    <text x="88" y="476" class="b" font-size="14">· GPT-Image-2.6 4K 首尾帧</text>
-    <text x="88" y="500" class="b" font-size="14">· 按镜头硬切点分段，不拆镜头</text>
+    <text x="132" y="332" class="h" font-size="18">云端生成跑通</text>
+    <text x="88" y="368" class="mono" font-size="12">基础流水线</text>
+    <text x="88" y="404" class="b" font-size="14">· 剧本 + 参考图 → 关键帧</text>
+    <text x="88" y="428" class="b" font-size="14">· H3 多段生成（自动关机）</text>
+    <text x="88" y="452" class="b" font-size="14">· ffmpeg 拼接交付</text>
+    <text x="88" y="476" class="b" font-size="14">· 按镜头硬切点分段</text>
+    <text x="88" y="500" class="b" font-size="14">· 保留每段原生音轨</text>
     <rect x="84" y="526" width="240" height="46" rx="10" fill="#0A1C2A"/>
-    <text x="96" y="546" class="mono" font-size="12">痛点发现</text>
+    <text x="96" y="546" class="mono" font-size="12">暴露问题</text>
     <text x="96" y="563" class="b" font-size="12">硬切 · 配乐断裂 · 静态字</text>
-    <text x="88" y="610" class="sub" font-size="13">产出：125s + 2s 片名卡</text>
-    <text x="88" y="632" class="sub" font-size="13">4K / 24fps / 10 段</text>
-    <text x="88" y="672" class="sub" font-size="12">提示词关键词</text>
-    <text x="88" y="692" class="b" font-size="13">“按剧本原始镜头切点分段”</text>
+    <text x="88" y="610" class="sub" font-size="13">沉淀：镜头级分段与连续性</text>
+    <text x="88" y="632" class="sub" font-size="13">生成任务自动关机与续跑</text>
+    <text x="88" y="672" class="sub" font-size="12">通用提示词原则</text>
+    <text x="88" y="692" class="b" font-size="13">“按镜头硬切点分段，不拆单一镜头”</text>
   </g>
 
-  <!-- V2 card -->
+  <!-- V2 -->
   <g filter="url(#sh)">
     <rect x="372" y="286" width="280" height="424" rx="20" fill="url(#c2)" stroke="#60A5FA" stroke-opacity="0.38"/>
     <rect x="372" y="286" width="280" height="5" rx="2.5" fill="#60A5FA"/>
     <text x="396" y="334" class="tag" font-size="26" fill="#60A5FA">V2</text>
-    <text x="440" y="332" class="h" font-size="18">恐怖片架构 v2</text>
-    <text x="396" y="368" class="mono" font-size="12">2026-12-17 · 三轨分离</text>
-    <text x="396" y="404" class="b" font-size="14">· shots 镜头表 + 真实首尾帧桥段</text>
-    <text x="396" y="428" class="b" font-size="14">· 106s 叙事 + 18s 桥 = 124s</text>
+    <text x="440" y="332" class="h" font-size="18">三轨生产架构</text>
+    <text x="396" y="368" class="mono" font-size="12">镜头表 · 桥段 · 三轨</text>
+    <text x="396" y="404" class="b" font-size="14">· shots 镜头表</text>
+    <text x="396" y="428" class="b" font-size="14">· 真实尾帧→首帧 FL2VA 桥段</text>
     <text x="396" y="452" class="b" font-size="14">· H3 三字段；禁字 / 禁音乐</text>
     <text x="396" y="476" class="b" font-size="14">· 一条连续 BGM + 独立 SFX</text>
     <text x="396" y="500" class="b" font-size="14">· Ink V3 Hero 透明字效</text>
     <rect x="392" y="526" width="240" height="46" rx="10" fill="#0B1D35"/>
     <text x="404" y="546" class="mono" font-size="12">关键升级</text>
     <text x="404" y="563" class="b" font-size="12">桥段端点哈希 · 三轨合成</text>
-    <text x="396" y="610" class="sub" font-size="13">产出：124s / 4K / 24fps</text>
-    <text x="396" y="632" class="sub" font-size="13">自动 QC PASS / 总体 INCOMPLETE</text>
-    <text x="396" y="672" class="sub" font-size="12">提示词关键词</text>
-    <text x="396" y="692" class="b" font-size="13">“真实尾帧→首帧 FL2VA 桥段”</text>
+    <text x="396" y="610" class="sub" font-size="13">沉淀：画面/声音/文字分离</text>
+    <text x="396" y="632" class="sub" font-size="13">桥段依赖与 manifest 溯源</text>
+    <text x="396" y="672" class="sub" font-size="12">通用提示词原则</text>
+    <text x="396" y="692" class="b" font-size="13">“真实尾帧→首帧桥段；H3 不出字不出乐”</text>
   </g>
 
-  <!-- V3 card -->
+  <!-- V3 -->
   <g filter="url(#sh)">
     <rect x="680" y="286" width="280" height="424" rx="20" fill="url(#c3)" stroke="#818CF8" stroke-opacity="0.4"/>
     <rect x="680" y="286" width="280" height="5" rx="2.5" fill="#818CF8"/>
     <text x="704" y="334" class="tag" font-size="26" fill="#818CF8">V3</text>
-    <text x="748" y="332" class="h" font-size="18">第一人称 POV</text>
-    <text x="704" y="368" class="mono" font-size="12">2026-12-17 · 中止 / 转向 V4</text>
-    <text x="704" y="404" class="b" font-size="14">· 不展示男主脸（除真实镜面）</text>
-    <text x="704" y="428" class="b" font-size="14">· camera 即林默眼睛</text>
-    <text x="704" y="452" class="b" font-size="14">· S1 独白集中在单段一次生成</text>
-    <text x="704" y="476" class="b" font-size="14">· 8 张 v3 参考图绑定</text>
-    <text x="704" y="500" class="b" font-size="14">· 124s 计划 / 20 张关键帧</text>
+    <text x="748" y="332" class="h" font-size="18">视角与声线一致</text>
+    <text x="704" y="368" class="mono" font-size="12">主观视角 · 参考图绑定</text>
+    <text x="704" y="404" class="b" font-size="14">· 第一人称 POV 规则</text>
+    <text x="704" y="428" class="b" font-size="14">· 不展示主角脸（除真实镜面）</text>
+    <text x="704" y="452" class="b" font-size="14">· 参考图锁身份与场景</text>
+    <text x="704" y="476" class="b" font-size="14">· 单角色一次声音表演</text>
+    <text x="704" y="500" class="b" font-size="14">· 角色声线统一策略</text>
     <rect x="700" y="526" width="240" height="46" rx="10" fill="#12183A"/>
-    <text x="712" y="546" class="mono" font-size="12">结论</text>
-    <text x="712" y="563" class="b" font-size="12">POV 规则保留至 V4 / V5</text>
-    <text x="704" y="610" class="sub" font-size="13">状态：未完成，用户决定停止</text>
-    <text x="704" y="632" class="sub" font-size="13">直接新开 V4 平行工作区</text>
-    <text x="704" y="672" class="sub" font-size="12">提示词关键词</text>
-    <text x="704" y="692" class="b" font-size="13">“不展示男主脸；第一人称”</text>
+    <text x="712" y="546" class="mono" font-size="12">沉淀</text>
+    <text x="712" y="563" class="b" font-size="12">POV / 参考图 / 声线规则</text>
+    <text x="704" y="610" class="sub" font-size="13">通用原则：视角与参考图必须</text>
+    <text x="704" y="632" class="sub" font-size="13">写进提示词而非口头约定</text>
+    <text x="704" y="672" class="sub" font-size="12">通用提示词原则</text>
+    <text x="704" y="692" class="b" font-size="13">“camera 即主角眼睛；参考图只锁特征”</text>
   </g>
 
-  <!-- V4 card -->
+  <!-- V4 -->
   <g filter="url(#sh)">
     <rect x="988" y="286" width="280" height="424" rx="20" fill="url(#c4)" stroke="#A78BFA" stroke-opacity="0.42"/>
     <rect x="988" y="286" width="280" height="5" rx="2.5" fill="#A78BFA"/>
     <text x="1012" y="334" class="tag" font-size="26" fill="#A78BFA">V4</text>
-    <text x="1056" y="332" class="h" font-size="18">冷色调 2/3 快节奏</text>
-    <text x="1012" y="368" class="mono" font-size="12">2026-12-17 · 满血 BF16</text>
-    <text x="1012" y="404" class="b" font-size="14">· 16:9 冷色调 / 8 场景参考</text>
-    <text x="1012" y="428" class="b" font-size="14">· 女主黑短裤参考图绑定</text>
-    <text x="1012" y="452" class="b" font-size="14">· 2/3 节奏：24 镜 139s + 23 桥</text>
-    <text x="1012" y="476" class="b" font-size="14">· 手机全程熄屏；提示词重写</text>
-    <text x="1012" y="500" class="b" font-size="14">· 统一配音 + 独奏小提琴 + Ink</text>
+    <text x="1056" y="332" class="h" font-size="18">风格与节奏控制</text>
+    <text x="1012" y="368" class="mono" font-size="12">用户约束 · 提示词重写</text>
+    <text x="1012" y="404" class="b" font-size="14">· 画幅 / 色调 / 场景参考</text>
+    <text x="1012" y="428" class="b" font-size="14">· 人物服装与道具连续性</text>
+    <text x="1012" y="452" class="b" font-size="14">· 节奏压缩 + 逐镜重写提示词</text>
+    <text x="1012" y="476" class="b" font-size="14">· 用户禁用项写入镜头</text>
+    <text x="1012" y="500" class="b" font-size="14">· 统一配音 + 原创配乐</text>
     <rect x="1008" y="526" width="240" height="46" rx="10" fill="#19163B"/>
     <text x="1020" y="546" class="mono" font-size="12">关键升级</text>
-    <text x="1020" y="563" class="b" font-size="12">BF16 原生 20-step · 常开实例</text>
-    <text x="1012" y="610" class="sub" font-size="13">产出：185s / 4440 帧 / 4K</text>
-    <text x="1012" y="632" class="sub" font-size="13">自动 QC PASS / 总体 INCOMPLETE</text>
-    <text x="1012" y="672" class="sub" font-size="12">提示词关键词</text>
-    <text x="1012" y="692" class="b" font-size="13">“先压缩到 2/3；提示词重写”</text>
+    <text x="1020" y="563" class="b" font-size="12">高算力实例 · 可配置模型</text>
+    <text x="1012" y="610" class="sub" font-size="13">沉淀：节奏改动用提示词重写</text>
+    <text x="1012" y="632" class="sub" font-size="13">用户约束逐镜显式写入</text>
+    <text x="1012" y="672" class="sub" font-size="12">通用提示词原则</text>
+    <text x="1012" y="692" class="b" font-size="13">“压缩节奏必须重写动作节拍与交接”</text>
   </g>
 
-  <!-- V5 card -->
+  <!-- V5 -->
   <g filter="url(#sh)">
     <rect x="1296" y="286" width="240" height="424" rx="20" fill="url(#c5)" stroke="#F59E0B" stroke-opacity="0.5"/>
     <rect x="1296" y="286" width="240" height="5" rx="2.5" fill="#F59E0B"/>
     <text x="1320" y="334" class="tag" font-size="26" fill="#F59E0B">V5</text>
-    <text x="1364" y="332" class="h" font-size="18">最终交付版</text>
-    <text x="1320" y="368" class="mono" font-size="12">2026-12-18 · refcut</text>
-    <text x="1320" y="404" class="b" font-size="14">· HappyWan official 720P</text>
-    <text x="1320" y="428" class="b" font-size="14">· 豆包 3.0 情绪配音</text>
-    <text x="1320" y="452" class="b" font-size="14">· Freesound 悲凉小提琴</text>
-    <text x="1320" y="476" class="b" font-size="14">· EDL 剪 bug / 慢转场 / 黑场</text>
-    <text x="1320" y="500" class="b" font-size="14">· 参考旁白 + 双语字幕</text>
-    <text x="1320" y="524" class="b" font-size="14">· 参考片尾 + BGM 戛然而止</text>
+    <text x="1364" y="332" class="h" font-size="18">交付工程化</text>
+    <text x="1320" y="368" class="mono" font-size="12">声音 · 字幕 · EDL · QC</text>
+    <text x="1320" y="404" class="b" font-size="14">· 情绪 TTS 与音色统一</text>
+    <text x="1320" y="428" class="b" font-size="14">· 全语音字幕 + 字体匹配</text>
+    <text x="1320" y="452" class="b" font-size="14">· 真实素材 BGM / SFX</text>
+    <text x="1320" y="476" class="b" font-size="14">· EDL 帧精确修复</text>
+    <text x="1320" y="500" class="b" font-size="14">· 一致性筛选 / 音量校准</text>
+    <text x="1320" y="524" class="b" font-size="14">· 片尾与 BGM 精确控制</text>
     <rect x="1316" y="550" width="200" height="46" rx="10" fill="#2B1E0B"/>
-    <text x="1328" y="570" class="mono" font-size="12">最终交付</text>
-    <text x="1328" y="587" class="b" font-size="12">134.83s · 3236 帧 · 720P</text>
-    <text x="1320" y="634" class="sub" font-size="13">自动 QC PASS</text>
-    <text x="1320" y="656" class="sub" font-size="13">总体 INCOMPLETE（人工 pending）</text>
-    <text x="1320" y="692" class="b" font-size="13">“音色统一、字幕一致、音量对齐”</text>
+    <text x="1328" y="570" class="mono" font-size="12">交付标准</text>
+    <text x="1328" y="587" class="b" font-size="12">自动 QC + 人工 pending 分开</text>
+    <text x="1320" y="634" class="sub" font-size="13">沉淀：作品专属规则留在作品目录</text>
+    <text x="1320" y="656" class="sub" font-size="13">通用架构只保留可复用方法</text>
+    <text x="1320" y="692" class="b" font-size="13">“一致优先 · 音量对齐 · QC 诚实”</text>
   </g>
 
   <!-- bottom insights -->
-  <text x="64" y="782" class="h" font-size="24">内化到系统提示词（CLAUDE.md）的 8 条优化原则</text>
-  <text x="64" y="810" class="sub" font-size="15">这些原则不是一次性提示词，而是每次新视频项目都自动复用的工程约束</text>
+  <text x="64" y="782" class="h" font-size="24">内化到系统提示词（CLAUDE.md）的 8 条通用优化原则</text>
+  <text x="64" y="810" class="sub" font-size="15">这些原则不绑定任何具体作品，而是每个新视频项目都自动复用的工程约束</text>
 
   <g font-family="'Inter','Segoe UI','Microsoft YaHei',sans-serif">
     <rect x="64" y="842" width="350" height="86" rx="14" fill="#0C1628" stroke="#22D3EE" stroke-opacity="0.3"/>
@@ -153,7 +148,7 @@
     <rect x="800" y="842" width="350" height="86" rx="14" fill="#0C1628" stroke="#818CF8" stroke-opacity="0.3"/>
     <text x="820" y="874" class="h" font-size="16">03 · 三轨分离</text><text x="820" y="900" class="b" font-size="13">画面 / 声音 / 透明字效独立生成与 QC</text>
     <rect x="1168" y="842" width="368" height="86" rx="14" fill="#0C1628" stroke="#A78BFA" stroke-opacity="0.3"/>
-    <text x="1188" y="874" class="h" font-size="16">04 · 参考图与 POV 一致性</text><text x="1188" y="900" class="b" font-size="13">不露男主脸 · 女主黑装 · 手机熄屏 · 冷色调</text>
+    <text x="1188" y="874" class="h" font-size="16">04 · 一致性与用户约束</text><text x="1188" y="900" class="b" font-size="13">POV 规则 · 参考图绑定 · 画幅色调 · 禁用项</text>
     <rect x="64" y="944" width="350" height="86" rx="14" fill="#0C1628" stroke="#F59E0B" stroke-opacity="0.3"/>
     <text x="84" y="976" class="h" font-size="16">05 · 情绪配音与字幕全覆盖</text><text x="84" y="1002" class="b" font-size="13">固定角色声线 · Inline Tag · 全部语音有字幕</text>
     <rect x="432" y="944" width="350" height="86" rx="14" fill="#0C1628" stroke="#34D399" stroke-opacity="0.3"/>

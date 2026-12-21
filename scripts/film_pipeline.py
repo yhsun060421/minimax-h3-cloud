@@ -6,9 +6,9 @@
   → ffmpeg 拼接 → 4K 成片。
 
 用法（项目根目录）：
-  .venv/Scripts/python.exe scripts/film_pipeline.py keyframes --project white-gloves [--workers 3]
-  .venv/Scripts/python.exe scripts/film_pipeline.py videos --project white-gloves [--only s01,s02]
-  .venv/Scripts/python.exe scripts/film_pipeline.py assemble --project white-gloves
+  .venv/Scripts/python.exe scripts/film_pipeline.py keyframes --project <project-id> [--workers 3]
+  .venv/Scripts/python.exe scripts/film_pipeline.py videos --project <project-id> [--only s01,s02]
+  .venv/Scripts/python.exe scripts/film_pipeline.py assemble --project <project-id>
 """
 import argparse
 import json
@@ -194,8 +194,8 @@ def run(cmd, **kw):
     return subprocess.run(cmd, check=True, **kw)
 
 
-def make_title_clip(path, tmp_dir):
-    """生成 2 秒黑底白字片名《白手套》."""
+def make_title_clip(path, tmp_dir, title="TITLE"):
+    """生成 2 秒黑底白字片名卡（标题来自项目 title）."""
     font = None
     for cand in [r"C:\Windows\Fonts\simhei.ttf", r"C:\Windows\Fonts\msyhbd.ttc", r"C:\Windows\Fonts\msyh.ttc"]:
         if os.path.exists(cand):
@@ -204,7 +204,8 @@ def make_title_clip(path, tmp_dir):
     tmp_dir.mkdir(parents=True, exist_ok=True)
     if font:
         font_esc = font.replace("\\", "/").replace(":", "\:")
-        vf = f"drawtext=fontfile='{font_esc}':text='白手套':fontcolor=white@0.92:fontsize=220:x=(w-text_w)/2:y=(h-text_h)/2-40:alpha='if(lt(t,0.4),t/0.4,if(lt(t,1.6),1,max(0,(2-t)/0.4)))',drawtext=fontfile='{font_esc}':text='THE WHITE GLOVES':fontcolor=white@0.55:fontsize=58:x=(w-text_w)/2:y=h/2+220"
+        title_safe = str(title).replace("\\", "").replace("'", "").replace(":", "")
+        vf = f"drawtext=fontfile='{font_esc}':text='{title_safe}':fontcolor=white@0.92:fontsize=220:x=(w-text_w)/2:y=(h-text_h)/2-40:alpha='if(lt(t,0.4),t/0.4,if(lt(t,1.6),1,max(0,(2-t)/0.4)))'"
     else:
         vf = "null"
     run([
@@ -228,7 +229,7 @@ def cmd_assemble(args, project_path, project):
             raise SystemExit(f"缺少片段 {sid} 的成片，请先运行 videos")
         clips.append(v)
     title = out_dir / "_title_card.mp4"
-    make_title_clip(title, out_dir / "_tmp")
+    make_title_clip(title, out_dir / "_tmp", project.get("title") or project.get("id") or "TITLE")
     clips.append(title)
     concat_list = out_dir / "concat.txt"
     concat_list.write_text("".join(f"file '{str(p).replace(chr(92), '/')}'\n" for p in clips), encoding="utf-8")

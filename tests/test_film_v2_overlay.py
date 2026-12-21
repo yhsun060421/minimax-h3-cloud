@@ -7,7 +7,7 @@ from PIL import Image
 ROOT=Path(__file__).resolve().parents[1]; SCRIPT=ROOT/"scripts"/"film_v2_overlay.py"; PYTHON=ROOT/".venv"/"Scripts"/"python.exe"
 if not PYTHON.exists(): PYTHON=Path(sys.executable)
 def _project(tmp_path):
-    d=tmp_path/"white-gloves-v2"; (d/"text").mkdir(parents=True,exist_ok=True)
+    d=tmp_path/"demo-project"; (d/"text").mkdir(parents=True,exist_ok=True)
     data={"fps":24,"target_duration":1,"render":{"width":96,"height":64,"fps":24,"duration":1,"seed":99},"text_cues":[{"id":"title","text":"WHITE GLOVES","start_frame":0,"duration_frames":8,"style":{"effect":"blood_smoke","position":"center","scale":.55,"color":"#9d1026"}},{"id":"glitch","text":"RED BLOOD","start_frame":2,"duration_frames":4,"style":{"effect":"glitch","position":"lower_third","scale":.4,"color":"#a40019"}}]}
     f=d/"project.json"; f.write_text(json.dumps(data),encoding="utf-8"); return f
 def test_render_frame_is_deterministic_and_has_transparent_corners(tmp_path):

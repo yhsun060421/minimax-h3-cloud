@@ -6,11 +6,11 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'scripts'))
 import film_v2_ink as ink
 
-@unittest.skipUnless((ROOT/'data/film-projects/white-gloves-v2/project.json').exists(), 'V1-V4 本地数据已删除')
+@unittest.skipUnless((ROOT/'data/film-projects/demo-project/project.json').exists(), '示例作品数据不在仓库中')
 class InkPlateTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.project, cls.path = ink.load_project('white-gloves-v2')
+        cls.project, cls.path = ink.load_project('demo-project')
         cls.cues = {c['id']: c for c in ink.load_cues(cls.project, cls.path)}
 
     def test_every_cue_has_separate_emphasis_mask(self):

@@ -42,7 +42,6 @@ def main():
     for f, label in [("config/compshare/config.json", "优云智算凭证"), ("config/hualong/config.json", "火龙 API Key"),
                      ("config/volcengine/config.json", "豆包/火山语音 Key"), ("config/minimax-h3-cloud/config.json", "H3 实例配置")]:
         rows.append(check_file(f, False, f"{label}（按 config/README.md 从 example 复制并填写，gitignored）"))
-    rows.append(check_file("data/film-projects/white-gloves-v5-refcut/output/white-gloves-v5-refcut.mp4", False, "最终 V5 成片（本地数据，不随仓库提交）"))
     print("视频 Agent 环境自检（不打印任何密钥值）")
     bad = 0
     for st, msg in rows:

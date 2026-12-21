@@ -8,12 +8,12 @@ def project():
     segs=[]
     for i,d in enumerate([12,10,10,10,8,10,10,10,11,15]):
         sid=f's{i+1:02d}'; segs.append({'id':sid,'kind':'shot','duration':d,'prompt':'integrated_multimodal_description: camera move. no on-screen text, no subtitles, no logos, no watermarks.\noverall_soundscape: diegetic.\nnon_diegetic_music: N/A','shots':[{'start':0,'end':d,'framing':'wide','action':'walks','camera':{'move':'slow dolly-in','speed':'slow','direction':'forward','lens':'35mm'},'transition_out':{'type':'match cut'}}]})
-    return {'version':2,'id':'white-gloves-v2','fps':24,'target_duration':124,'segments':segs,'bridges':[{'id':f'b{i+1:02d}','from':segs[i]['id'],'to':segs[i+1]['id'],'duration':2,'prompt':'wipe transition'} for i in range(9)]}
+    return {'version':2,'id':'demo-project','fps':24,'target_duration':124,'segments':segs,'bridges':[{'id':f'b{i+1:02d}','from':segs[i]['id'],'to':segs[i+1]['id'],'duration':2,'prompt':'wipe transition'} for i in range(9)]}
 class CoreTests(unittest.TestCase):
-    def test_valid_124_second_plan(self): self.assertEqual(core.validate_project(project(),Path('data/film-projects/white-gloves-v2')),[])
+    def test_valid_124_second_plan(self): self.assertEqual(core.validate_project(project(),Path('data/film-projects/demo-project')),[])
     def test_rejects_v1_source_paths(self):
-        p=project(); p['segments'][0]['video']='../white-gloves/clips/s01.mp4'
-        self.assertTrue(any('V1 media path forbidden' in x for x in core.validate_project(p,Path('data/film-projects/white-gloves-v2'))))
+        p=project(); p['segments'][0]['video']='../legacy/clips/s01.mp4'
+        self.assertTrue(any('unsafe media path forbidden' in x for x in core.validate_project(p,Path('data/film-projects/demo-project'))))
     def test_rejects_noncontiguous_shot_intervals(self):
         p=project(); p['segments'][0]['shots']=[{'start':0,'end':5,'framing':'wide','action':'walk','camera':{'move':'track'},'transition_out':'cut'},{'start':6,'end':12,'framing':'close','action':'look','camera':{'move':'push'},'transition_out':'fade'}]
         self.assertTrue(any('contiguous' in x for x in core.validate_project(p,Path('.'))))
@@ -24,21 +24,21 @@ class CoreTests(unittest.TestCase):
         p=project(); p['segments'][0]['prompt'] += '\noverall_soundscape: duplicate'
         self.assertTrue(any('exactly one overall_soundscape' in x for x in core.validate_project(p,Path('.'))))
     def test_project_refs_cannot_point_to_v1_media(self):
-        p=project(); p['refs']={'bad':'data/film-projects/white-gloves/clips/s01.mp4'}
+        p=project(); p['refs']={'bad':'data/film-projects/legacy/clips/s01.mp4'}
         self.assertTrue(any('project.refs.bad' in x for x in core.validate_project(p,Path('.'))))
-    @unittest.skipUnless((Path(__file__).resolve().parents[1]/'data/film-projects/white-gloves-v2/project.json').exists(), 'V1-V4 本地数据已删除')
+    @unittest.skipUnless((Path(__file__).resolve().parents[1]/'data/film-projects/demo-project/project.json').exists(), '示例作品数据不在仓库中')
     def test_actual_project_validates(self):
-        path,data=core.load_project('white-gloves-v2')
+        path,data=core.load_project('demo-project')
         self.assertEqual(core.validate_project(data,path.parent),[])
-    @unittest.skipUnless((Path(__file__).resolve().parents[1]/'data/film-projects/white-gloves-v2/project.json').exists(), 'V1-V4 本地数据已删除')
+    @unittest.skipUnless((Path(__file__).resolve().parents[1]/'data/film-projects/demo-project/project.json').exists(), '示例作品数据不在仓库中')
     def test_cloud_actions_default_to_one_worker(self):
         from unittest.mock import patch
         with patch.object(core,'gen_stage',return_value=0) as stage:
-            self.assertEqual(core.main(['--project','white-gloves-v2','shots']),0)
+            self.assertEqual(core.main(['--project','demo-project','shots']),0)
             self.assertEqual(stage.call_args.args[0].workers,1)
-    @unittest.skipUnless((Path(__file__).resolve().parents[1]/'data/film-projects/white-gloves-v2/project.json').exists(), 'V1-V4 本地数据已删除')
+    @unittest.skipUnless((Path(__file__).resolve().parents[1]/'data/film-projects/demo-project/project.json').exists(), '示例作品数据不在仓库中')
     def test_cloud_actions_reject_parallel_workers(self):
-        with self.assertRaises(SystemExit): core.main(['--project','white-gloves-v2','shots','--workers','2'])
+        with self.assertRaises(SystemExit): core.main(['--project','demo-project','shots','--workers','2'])
     def test_exact_frame_budget(self):
         p=project(); p['target_duration']=125
         self.assertTrue(any('planned timeline' in x for x in core.validate_project(p,Path('.'))))

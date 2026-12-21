@@ -34,16 +34,19 @@ def load_project(value):
     else: path=(ROOT/'data/film-projects'/str(value)/'project.json').resolve()
     if not path.is_file(): raise FileNotFoundError(f'project not found: {path}')
     data=json.loads(path.read_text(encoding='utf-8'))
-    if path.parent.name!='white-gloves-v2' and data.get('version') not in (2,'2','v2') and data.get('schema_version') not in (2,'2','v2'):
-        raise ValueError('refusing non-V2 project; legacy projects are read-only')
+    if data.get('schema_version') not in (2,'2','v2') and data.get('version') not in (2,3,'2','3','v2','v3'):
+        raise ValueError('refusing unsupported project schema; expected schema_version=2')
     return path,data
 
 def items(p): return p.get('segments',p.get('shots',[]))
 def relpath(base,s):
     q=Path(s); return (q if q.is_absolute() else base/q).resolve()
-def is_v1_media(path):
-    s=str(path).replace('\\','/').lower()
-    return '/white-gloves/' in s and '/white-gloves-v2/' not in s and any(x in s for x in ('/clips/','/videos/','/output/','/keyframes/'))
+def is_forbidden_media(raw):
+    s=str(raw).replace('\\','/')
+    parts=[x for x in s.split('/') if x not in ('','.')]
+    if '..' in parts: return True
+    low=s.lower()
+    return '/data/film-projects/' in low or low.startswith('data/film-projects/')
 def validate_project(p,base):
     errors=[]
     if p.get('fps')!=24: errors.append('fps must be 24')
@@ -76,10 +79,10 @@ def validate_project(p,base):
                 errors.append(f'{sid} shot {i+1}: framing/action/camera/transition_out required')
         if cams and abs(cursor-d)>1e-6: errors.append(f'{sid}: shot intervals end at {cursor:g}s, segment duration is {d:g}s')
         for key in ('video','path','output','prompt_file'):
-            if s.get(key) and is_v1_media(relpath(base,s[key])): errors.append(f'{sid}: V1 media path forbidden: {key}')
+            if s.get(key) and is_forbidden_media(s[key]): errors.append(f'{sid}: unsafe media path forbidden: {key}')
         for which,path_value in (s.get('keyframes') or {}).items():
             kp=relpath(base,path_value)
-            if is_v1_media(kp): errors.append(f'{sid}: V1 keyframe path forbidden: {which}')
+            if is_forbidden_media(path_value): errors.append(f'{sid}: unsafe keyframe path forbidden: {which}')
             if kp.is_file():
                 try:
                     from PIL import Image
@@ -97,20 +100,20 @@ def validate_project(p,base):
         if i<len(segs) and b.get('from')!=segs[i]['id']: errors.append(f'bridge {i}: from dependency must be {segs[i]["id"]}')
         if i+1<len(segs) and b.get('to')!=segs[i+1]['id']: errors.append(f'bridge {i}: to dependency must be {segs[i+1]["id"]}')
         for key in ('video','first_frame','last_frame','prompt_file'):
-            if b.get(key) and is_v1_media(relpath(base,b[key])): errors.append(f'{b.get("id",i)}: V1 media path forbidden: {key}')
+            if b.get(key) and is_forbidden_media(b[key]): errors.append(f'{b.get("id",i)}: unsafe media path forbidden: {key}')
         if not b.get('prompt'): errors.append(f'{b.get("id",i)}: bridge prompt required')
     # Check all path-valued media references recursively, including timeline and keyframe declarations.
     def scan(node,where='project'):
         if isinstance(node,dict):
             for k,v in node.items():
-                if isinstance(v,str) and (is_v1_media(relpath(base,v)) or k.lower() in {'video','path','output','source','first_frame','last_frame','image','prompt_file','refs'} or k.lower().endswith('_path')):
-                    if is_v1_media(relpath(base,v)): errors.append(f'{where}.{k}: V1 media reference forbidden')
+                if isinstance(v,str) and (is_forbidden_media(v) or k.lower() in {'video','path','output','source','first_frame','last_frame','image','prompt_file','refs'} or k.lower().endswith('_path')):
+                    if is_forbidden_media(v): errors.append(f'{where}.{k}: unsafe media reference forbidden')
                 else: scan(v,f'{where}.{k}')
         elif isinstance(node,list):
             for i,v in enumerate(node): scan(v,f'{where}[{i}]')
     scan(p)
     for ref_name,ref_path in (p.get('refs') or {}).items():
-        if is_v1_media(relpath(base,ref_path)): errors.append(f'project.refs.{ref_name}: V1 media reference forbidden')
+        if is_forbidden_media(ref_path): errors.append(f'project.refs.{ref_name}: unsafe media reference forbidden')
     planned=sum(round(float(s.get('duration',0))*24) for s in segs)+sum(round(float(b.get('duration',2))*24) for b in bridges)
     if target and planned!=round(target*24): errors.append(f'planned timeline {planned} frames ({planned/24:g}s) does not equal target {target:g}s')
     return errors
@@ -400,7 +403,7 @@ def assemble(args,path,p):
         u['start_frame']=cursor; u['end_frame_exclusive']=cursor+u['planned_frames']; u['source_sha256']=sha(u['source'])
         if u.get('original_source'): u['original_source_sha256']=sha(u['original_source'])
         cursor+=u['planned_frames']
-    timeline={'fps':24,'total_frames':planned,'duration_seconds':planned/24,'units':units,'title_overlay':{'text':'白手套','start_frame':round(max(0,(planned/24)-5)*24),'end_frame':planned,'source':'overlay track only; not rendered here'}}
+    timeline={'fps':24,'total_frames':planned,'duration_seconds':planned/24,'units':units,'title_overlay':{'text':p.get('title',''),'start_frame':round(max(0,(planned/24)-5)*24),'end_frame':planned,'source':'overlay track only; not rendered here'}}
     atomic_json(base/'timeline.json',timeline)
     return 0
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Honest, repeatable structural/media QC for white-gloves-v2 (no paid services)."""
+"""Honest, repeatable structural/media QC for video projects (no paid services)."""
 from __future__ import annotations
 import argparse, hashlib, json, math, re, shutil, subprocess, sys
 from pathlib import Path
@@ -25,7 +25,7 @@ def final_manifest_status(final:Path, expected_inputs:dict[str,Path])->dict[str,
  try: data=json.loads(sidecar.read_text(encoding='utf-8'))
  except Exception as e: return {'present':True,'path':str(sidecar),'current':False,'errors':[f'final render manifest is unreadable: {e}']}
  errors=[]
- if data.get('schema')!='white-gloves-v2-final-v1': errors.append('final render manifest schema mismatch')
+ if data.get('schema')!='video-final-v1': errors.append('final render manifest schema mismatch')
  output=data.get('output',{})
  if Path(output.get('path','')).resolve()!=final.resolve() or output.get('sha256')!=sha(final): errors.append('final output path/hash does not match manifest')
  inputs=data.get('inputs',{})
@@ -156,17 +156,6 @@ def inspect(project_file:Path, allow_incomplete=False):
   for f in sorted(base.glob(pattern)):
    if f.is_file(): inventory.append({'path':f.relative_to(base).as_posix(),'bytes':f.stat().st_size,'sha256':sha(f)})
  report['source_inventory']=inventory
- # V1 comparison uses hashes only; never reads or reuses V1 media content.
- v1=ROOT/'data/film-projects/white-gloves'; v1hash=set()
- if v1.exists():
-  for pat in ('keyframes/**/*.png','clips/**/*.mp4','videos/**/*.mp4'):
-   for f in v1.glob(pat):
-    try:v1hash.add(sha(f))
-    except OSError:pass
- candidates=[x for x in inventory if x['path'].startswith(('keyframes/','clips/','bridges/'))]
- dup=[x['path'] for x in candidates if x['sha256'] in v1hash]
- report['checks']['v1_hash_independence']={'v1_hashes_read_only':len(v1hash),'new_assets_checked':len(candidates),'matching_paths':dup,'passed':not dup}
- check(not dup,'V2 keyframe/video hash matches V1 generated media',errors)
  # Beat-grid structural audit against timeline starts and beat map.
  tlpath=base/'timeline.json'; bpath=base/'audio/beat_map.json'
  if tlpath.exists() and bpath.exists():
@@ -223,7 +212,7 @@ def inspect(project_file:Path, allow_incomplete=False):
   tl=json.loads(tlpath.read_text(encoding='utf-8')); frames=tl.get('total_frames',sum(int(u.get('end_frame',0))-int(u.get('start_frame',0)) for u in tl.get('units',[])))
   report['checks']['timeline_frames']={'actual':frames,'expected':2976,'passed':frames==2976}; check(frames==2976,f'timeline must total 2976 frames, got {frames}',errors)
  # final render audio/video checks
- final=resolve(base,p.get('render',{}).get('final_output','output/white-gloves-4k-v2.mp4'))
+ final=resolve(base,p.get('render',{}).get('final_output','output/final.mp4'))
  if final and final.exists():
   try:
    expected_inputs={'project':project_file,'base':base/'output/base_picture.mp4','overlay':resolve(base,p.get('render',{}).get('overlay','text/overlay/overlay_alpha.mov')),'composer':ROOT/'scripts/film_v2_overlay.py'}
@@ -244,7 +233,7 @@ def inspect(project_file:Path, allow_incomplete=False):
     report['checks']['loudness']={'input_i_lufs':I,'input_tp_dbtp':TP,'target_i_lufs':-14,'target_tp_dbtp':-1,'passed':ok}; check(ok,f'final loudness violation: {I:.2f} LUFS, {TP:.2f} dBTP',errors)
    else: warnings.append('loudnorm analysis unavailable; final loudness not verified')
   except Exception as e: errors.append(f'final media QC failed: {e}')
- else: missing.append('output/white-gloves-4k-v2.mp4 (final render pending)')
+ else: missing.append('output/final.mp4 (final render pending)')
  # Overlay is intentionally transparent before its first cue; sample the midpoint of the earliest actual cue.
  # Temporary extracted alpha frame lives under the project directory.
  overlay=resolve(base,p.get('render',{}).get('overlay','text/overlay/overlay_alpha.mov'))
@@ -290,7 +279,7 @@ def contact_sheet(project_file:Path,out:Path):
  canvas.save(out,quality=88);return True
 
 def main(argv=None):
- ap=argparse.ArgumentParser(description='Honest structural and media QC for V2 projects')
+ ap=argparse.ArgumentParser(description='Honest structural and media QC for video projects')
  ap.add_argument('--project',required=True,help='V2 project id or project.json');ap.add_argument('--allow-incomplete',action='store_true',help='return success while expected production assets are still pending')
  a=ap.parse_args(argv); pf=project_path(a.project); base=pf.parent; out=base/'output';out.mkdir(exist_ok=True)
  try: report=inspect(pf,a.allow_incomplete)
